@@ -32,6 +32,8 @@ est en pur HTML/CSS.
 | `tarifs.html` | Tarifs détaillés + bascule Mensuel/Annuel + comparatif (plans chargés depuis l'API) |
 | `abonnement.html` | Formulaire d'abonnement (plan pré-sélectionné via `?plan=<id ou nom>`, envoi réel vers l'API), instructions de paiement après envoi |
 | `merci.html` | Page de confirmation après une demande d'abonnement |
+| `cgu.html` | Conditions générales d'utilisation de XORA (Lexora Inc.) |
+| `confidentialite.html` | Politique de confidentialité (loi congolaise n° 29-2019 du 10 octobre 2019) |
 | `styles.css` | Styles (palette XORA, responsive mobile d'abord) |
 | `script.js` | Menu mobile, tarifs dynamiques, bascule tarifaire, pré-sélection du plan, envoi du formulaire vers l'API |
 
@@ -108,4 +110,6 @@ projet ; chaque push sur la branche principale redéploie le site.
 - E-mail de contact affiché sur le site : **contact@lexora-inc.com**
   — adresse de contact **à confirmer** (elle n'a pas encore été validée comme
   boîte réelle de Lexora Inc.).
+- WhatsApp : **+242 06 944 61 93** (`https://wa.me/242069446193`) — bouton
+  flottant sur toutes les pages + lien dans le pied de page.
 - Propriétaire : Lexora Inc.
