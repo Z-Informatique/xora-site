@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tarifs — XORA</title>
+  <meta name="description" content="Tarifs XORA en francs CFA : plans Gratuit, Starter et Pro pour les associations. Prix affichés en direct depuis la plateforme. Paiement Mobile Money ou virement.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tarifs — XORA">
+  <meta property="og:description" content="Plans Gratuit, Starter et Pro en francs CFA. Prix affichés en direct depuis la plateforme.">
+  <meta property="og:site_name" content="XORA">
+  <meta name="theme-color" content="#0A1F44">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1F44'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='36' font-weight='800' fill='%236C4CF1' text-anchor='middle'%3EX%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="logo" href="index.html" aria-label="XORA — Accueil">
+      <span class="logo-mark" aria-hidden="true">X</span> XORA
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Ouvrir le menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="fonctionnalites.html">Fonctionnalités</a>
+      <a href="tarifs.html" class="active" aria-current="page">Tarifs</a>
+      <a href="abonnement.html">S'abonner</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="abonnement.html">Créer mon association</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="container">
+      <p class="breadcrumb"><a href="index.html">Accueil</a> / Tarifs</p>
+      <h1>Des tarifs simples, en francs CFA</h1>
+      <p>Commencez gratuitement, grandissez à votre rythme. Changez de plan quand vous voulez — sans frais cachés.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="billing-toggle" role="group" aria-label="Choisir la période de facturation">
+        <span id="label-monthly">Mensuel</span>
+        <label class="switch">
+          <input type="checkbox" id="billing-switch" aria-label="Basculer vers la facturation annuelle">
+          <span class="slider"></span>
+        </label>
+        <span id="label-annual">Annuel <span class="save-badge">Économisez</span></span>
+      </div>
+
+      <div class="grid grid-3 pricing" data-plans>
+        <p class="muted">Chargement des tarifs…</p>
+      </div>
+
+      <p class="pricing-note" data-plans-source-note style="display:none;">Tarifs affichés à titre indicatif : la plateforme est momentanément injoignable, les prix seront confirmés à la validation de votre demande.</p>
+      <p class="pricing-note">Prix en francs CFA (XAF), configurés par Lexora Inc. dans l'espace super-admin : modifiez un plan dans l'administration, le site affiche la nouvelle valeur immédiatement, sans redéploiement. Paiement en V1 par Mobile Money (MTN, Airtel, Orange Money) ou virement bancaire manuel. Le paiement par carte arrive bientôt.</p>
+
+      <!-- Comparatif détaillé -->
+      <div class="section-head mt-2">
+        <h2>Comparez les plans en détail</h2>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="icon navy"><i data-lucide="users"></i></div>
+          <h3>Pour qui ?</h3>
+          <ul class="check-list">
+            <li><i data-lucide="check"></i> <span><strong>Gratuit</strong> — petites associations qui démarrent.</span></li>
+            <li><i data-lucide="check"></i> <span><strong>Starter</strong> — associations actives, avec réunions, prêts et entraide.</span></li>
+            <li><i data-lucide="check"></i> <span><strong>Pro</strong> — grandes associations, avec IA et vitrine publique.</span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="icon teal"><i data-lucide="calendar-check"></i></div>
+          <h3>Facturation annuelle : économisez</h3>
+          <p>En choisissant la facturation annuelle, vous payez moins que 12 mois au tarif mensuel : le prix annuel exact de chaque plan est affiché sur sa carte ci-dessus — c'est Lexora Inc. qui le fixe dans l'administration de la plateforme.</p>
+          <p>Le plan Gratuit reste gratuit, pour toujours.</p>
+        </article>
+        <article class="card">
+          <div class="icon gold"><i data-lucide="smartphone"></i></div>
+          <h3>Comment payer ?</h3>
+          <p>Après validation de votre demande d'abonnement, nous vous communiquons le numéro marchand et les instructions de paiement : Mobile Money (MTN, Airtel, Orange Money) ou virement bancaire manuel.</p>
+          <p>Le paiement par carte arrive bientôt.</p>
+        </article>
+      </div>
+
+      <div class="cta-final mt-2">
+        <h2>Vous hésitez entre deux plans ?</h2>
+        <p>Commencez par le plan Gratuit ou l'essai gratuit sur un plan payant : vous pourrez passer à un plan supérieur quand votre association grandit.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="abonnement.html?plan=starter">Essayer Starter gratuitement</a>
+          <a class="btn btn-light" href="abonnement.html">Créer mon association</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo footer-logo" href="index.html"><span class="logo-mark" aria-hidden="true">X</span> XORA</a>
+        <p style="margin-top:1rem;">La plateforme qui fait grandir votre association. Tontines, réunions, entraide, assurance, prêts et paiements Mobile Money.</p>
+      </div>
+      <div>
+        <h4>Produit</h4>
+        <ul>
+          <li><a href="fonctionnalites.html">Fonctionnalités</a></li>
+          <li><a href="tarifs.html">Tarifs</a></li>
+          <li><a href="abonnement.html">S'abonner</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Aide</h4>
+        <ul>
+          <li><a href="index.html#faq">Questions fréquentes</a></li>
+          <li><a href="abonnement.html">Créer mon association</a></li>
+          <li><a href="tarifs.html">Comparer les plans</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:contact@lexora-inc.com">contact@lexora-inc.com</a></li>
+          <li>Lexora Inc.</li>
+          <li>Congo — Canada</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Lexora Inc. — Tous droits réservés.</span>
+      <span>XORA est une marque de Lexora Inc.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

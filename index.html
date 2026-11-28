@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XORA — La plateforme qui fait grandir votre association</title>
+  <meta name="description" content="XORA, la plateforme SaaS multi-associations de Lexora Inc. : tontines, réunions, entraide, assurance, prêts et paiements Mobile Money (MTN, Airtel, Orange Money). Créez votre association et gérez tout en un seul endroit.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="XORA — La plateforme qui fait grandir votre association">
+  <meta property="og:description" content="Tontines, réunions, entraide, assurance, prêts et paiements Mobile Money. Tout pour gérer votre association, en un seul endroit.">
+  <meta property="og:site_name" content="XORA">
+  <meta name="theme-color" content="#0A1F44">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1F44'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='36' font-weight='800' fill='%236C4CF1' text-anchor='middle'%3EX%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="logo" href="index.html" aria-label="XORA — Accueil">
+      <span class="logo-mark" aria-hidden="true">X</span> XORA
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Ouvrir le menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="index.html" class="active" aria-current="page">Accueil</a>
+      <a href="fonctionnalites.html">Fonctionnalités</a>
+      <a href="tarifs.html">Tarifs</a>
+      <a href="abonnement.html">S'abonner</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="abonnement.html">Créer mon association</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Par Lexora Inc. — Pour les associations du Congo</span>
+        <h1>XORA — La plateforme qui fait grandir <span class="grad">votre association</span></h1>
+        <p class="lead">Tontines, réunions, entraide, assurance, prêts et paiements Mobile Money : gérez toute la vie de votre association dans un seul endroit, simple et transparent.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="tarifs.html">Voir les prix <i data-lucide="arrow-right"></i></a>
+          <a class="btn btn-light" href="abonnement.html">Créer mon association</a>
+        </div>
+        <ul class="hero-points">
+          <li><i data-lucide="check-circle-2"></i> Sans installation</li>
+          <li><i data-lucide="check-circle-2"></i> Essai gratuit 30 jours sur Starter</li>
+          <li><i data-lucide="check-circle-2"></i> Paiement Mobile Money</li>
+        </ul>
+      </div>
+
+      <!-- Maquette de tableau de bord en pur HTML/CSS -->
+      <div>
+        <div class="dashboard-mock" role="img" aria-label="Aperçu du tableau de bord XORA : tontine en cours, cotisations du mois et membres à jour.">
+          <div class="mock-topbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>Tableau de bord — FAMILLE F5</span></div>
+          <div class="mock-body">
+            <div class="mock-row">
+              <div class="mock-card highlight">
+                <div class="label">Tontine en cours</div>
+                <div class="value">200 000 FCFA</div>
+                <p class="sub">Tour 4 sur 12 · <strong>Prochain bénéficiaire : Anne K.</strong></p>
+                <div class="mock-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <div class="mock-card">
+                <div class="label">Cotisations du mois</div>
+                <div class="value">156 000 FCFA</div>
+                <p class="sub"><strong>7 membres sur 8</strong> ont cotisé</p>
+              </div>
+            </div>
+            <div class="mock-card">
+              <div class="label">Membres à jour</div>
+              <div class="value">8 / 8</div>
+              <p class="sub">Fonctionnement, assurance et tontines suivis en temps réel.</p>
+            </div>
+            <ul class="mock-list">
+              <li><b>Réunion du samedi</b> <span class="pill ok">Confirmée</span></li>
+              <li><b>Entraide — naissance</b> <span class="pill warn">60 000 FCFA à verser</span></li>
+              <li><b>Bilan de fin d'exercice</b> <span class="pill ok">Automatique</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="mock-caption">Aperçu illustratif du tableau de bord XORA.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FONCTIONNALITÉS ============ -->
+  <section class="section" id="fonctionnalites">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Tout en un seul endroit</span>
+        <h2>Tout pour gérer votre association</h2>
+        <p class="lead">Douze modules pensés pour la vie réelle des associations : de la cotisation du samedi au bilan de fin d'année.</p>
+      </div>
+      <div class="grid grid-4">
+        <article class="card">
+          <div class="icon"><i data-lucide="coins"></i></div>
+          <h3>Tontines</h3>
+          <p>Créez des tontines de 3 à 12 mois, suivez les tours, les bénéficiaires et les cotisations manquées — avec rattrapage possible.</p>
+        </article>
+        <article class="card">
+          <div class="icon teal"><i data-lucide="users"></i></div>
+          <h3>Réunions</h3>
+          <p>Planifiez vos réunions hebdomadaires, bimensuelles ou mensuelles, notez les présences et partagez le compte rendu à tous les membres.</p>
+        </article>
+        <article class="card">
+          <div class="icon gold"><i data-lucide="heart-handshake"></i></div>
+          <h3>Entraide</h3>
+          <p>Lancez des campagnes d'entraide à montant fixe par membre, avec une petite retenue paramétrable pour l'association.</p>
+        </article>
+        <article class="card">
+          <div class="icon navy"><i data-lucide="wallet"></i></div>
+          <h3>Fonctionnement</h3>
+          <p>Suivez la cotisation annuelle de chaque membre et sachez en un coup d'œil qui est en règle et qui est en retard.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><i data-lucide="shield-plus"></i></div>
+          <h3>Assurance</h3>
+          <p>Protégez vos membres : décès, naissances et aides, avec un barème fixé par votre association et des cotisations par tranches.</p>
+        </article>
+        <article class="card">
+          <div class="icon teal"><i data-lucide="landmark"></i></div>
+          <h3>Prêts</h3>
+          <p>Gérez les dossiers de prêt de vos membres : validation par le comité, intérêts automatiques et remboursements échelonnés.</p>
+        </article>
+        <article class="card">
+          <div class="icon gold"><i data-lucide="receipt"></i></div>
+          <h3>Charges</h3>
+          <p>Enregistrez vos charges fixes et variables — tenues, sorties culturelles, cadeaux — dans la comptabilité de l'association.</p>
+        </article>
+        <article class="card">
+          <div class="icon navy"><i data-lucide="contact"></i></div>
+          <h3>Membres</h3>
+          <p>Fiches membres complètes : statut, cotisations, présences, sanctions et documents, avec un espace personnel pour chacun.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><i data-lucide="folder-open"></i></div>
+          <h3>Documents</h3>
+          <p>Centralisez statuts, procès-verbaux et reçus. Chaque membre retrouve les documents qui le concernent.</p>
+        </article>
+        <article class="card">
+          <div class="icon teal"><i data-lucide="bar-chart-3"></i></div>
+          <h3>Bilans de fin d'exercice</h3>
+          <p>À chaque fin d'année, un bilan général automatique est généré et envoyé à chaque membre.</p>
+        </article>
+        <article class="card">
+          <div class="icon gold"><i data-lucide="smartphone"></i></div>
+          <h3>Paiements Mobile Money</h3>
+          <p>Cotisez par MTN Mobile Money, Airtel Money ou Orange Money, ou déclarez un paiement en espèces contre-validé par le receveur.</p>
+        </article>
+        <article class="card">
+          <div class="icon navy"><i data-lucide="messages-square"></i></div>
+          <h3>Messagerie entre membres</h3>
+          <p>Échangez directement entre membres de votre association, sans quitter la plateforme.</p>
+        </article>
+      </div>
+      <p class="text-center mt-2"><a class="btn btn-outline" href="fonctionnalites.html">Découvrir toutes les fonctionnalités <i data-lucide="arrow-right"></i></a></p>
+    </div>
+  </section>
+
+  <!-- ============ COMMENT ÇA MARCHE ============ -->
+  <section class="section" style="background:#fff; border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow teal">Simple et rapide</span>
+        <h2>Comment ça marche</h2>
+        <p class="lead">Trois étapes suffisent pour mettre votre association en ligne.</p>
+      </div>
+      <div class="grid grid-3 steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Créez votre association</h3>
+          <p>Remplissez le formulaire d'abonnement en deux minutes : nom, type, président et nombre de membres estimés.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Invitez vos membres</h3>
+          <p>Vos membres reçoivent une invitation, créent leur compte et choisissent votre association à la connexion.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Cotisez et suivez tout en temps réel</h3>
+          <p>Tontines, réunions, assurance, prêts : chaque cotisation et chaque événement est visible immédiatement par les dirigeants.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PILOTE FAMILLE F5 ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="band">
+        <div class="band-grid">
+          <div>
+            <span class="eyebrow gold">Déjà en service au Congo</span>
+            <h2>FAMILLE F5, première association pilote</h2>
+            <p>La première association à utiliser XORA au quotidien : ses membres cotisent, suivent leurs tontines et reçoivent leurs bilans directement sur la plateforme.</p>
+            <a class="btn btn-gold" href="abonnement.html">Rejoindre XORA comme FAMILLE F5</a>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><b>8</b><span>membres actifs</span></div>
+            <div class="stat"><b>1</b><span>association pilote</span></div>
+            <div class="stat"><b>2026</b><span>exercice en cours</span></div>
+          </div>
+        </div>
+        <p style="margin: 1.6rem 0 0; font-size: 0.95rem;">Président : <strong style="color:#fff;">KEMLEKEU BORIS</strong> — FAMILLE F5, Congo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONFIANCE / SÉCURITÉ ============ -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Confiance et sécurité</span>
+        <h2>Vos données, votre association, vos règles</h2>
+        <p class="lead">XORA est conçue pour que chaque association reste maîtresse de ses informations et de ses paramètres.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="icon navy"><i data-lucide="key-round"></i></div>
+          <h3>Rôles et permissions granulaires</h3>
+          <p>Président, secrétaire, trésorier, commissaire aux comptes : chaque dirigeant ne voit et ne modifie que ce que son rôle lui permet.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><i data-lucide="lock"></i></div>
+          <h3>Données séparées par association</h3>
+          <p>Chaque association a son propre espace. Aucune association ne voit les membres ni les finances d'une autre — même si un membre appartient à plusieurs associations.</p>
+        </div>
+        <div class="card">
+          <div class="icon teal"><i data-lucide="settings-2"></i></div>
+          <h3>Aucun montant figé</h3>
+          <p>Cotisations, barèmes d'assurance, taux d'intérêt, retenues : tout est paramétrable par votre association, rien n'est imposé en dur.</p>
+        </div>
+      </div>
+      <p class="text-center muted mt-2">La plateforme est supervisée par Lexora Inc., propriétaire de XORA, qui veille au bon fonctionnement du service pour toutes les associations.</p>
+    </div>
+  </section>
+
+  <!-- ============ APERÇU TARIFS ============ -->
+  <section class="section" style="background:#fff; border-top:1px solid var(--border);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow gold">Tarifs simples, en francs CFA</span>
+        <h2>Un plan pour chaque association</h2>
+        <p class="lead">Commencez gratuitement, puis passez à un plan supérieur quand votre association grandit. Changez de plan quand vous voulez.</p>
+      </div>
+      <div class="billing-toggle" role="group" aria-label="Choisir la période de facturation">
+        <span id="label-monthly">Mensuel</span>
+        <label class="switch">
+          <input type="checkbox" id="billing-switch" aria-label="Basculer vers la facturation annuelle">
+          <span class="slider"></span>
+        </label>
+        <span id="label-annual">Annuel <span class="save-badge">Économisez</span></span>
+      </div>
+      <div class="grid grid-3 pricing" data-plans>
+        <p class="muted">Chargement des tarifs…</p>
+      </div>
+      <p class="pricing-note" data-plans-source-note style="display:none;">Tarifs affichés à titre indicatif : la plateforme est momentanément injoignable, les prix seront confirmés à la validation de votre demande.</p>
+      <p class="pricing-note">Prix en francs CFA (XAF), configurés par Lexora Inc. Paiement en V1 par Mobile Money (MTN, Airtel, Orange Money) ou virement bancaire manuel. Le paiement par carte arrive bientôt.</p>
+      <p class="text-center mt-2"><a href="tarifs.html">Voir le détail des tarifs →</a></p>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Questions fréquentes</span>
+        <h2>Vous vous demandez…</h2>
+      </div>
+      <div class="faq">
+        <details class="faq-item">
+          <summary>Qu'est-ce que XORA ?</summary>
+          <p>XORA est la plateforme en ligne de Lexora Inc. pour gérer une association : tontines, réunions, entraide, fonctionnement, assurance, prêts, charges, documents et paiements Mobile Money, le tout dans un seul espace sécurisé.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Faut-il installer quelque chose ?</summary>
+          <p>Non. XORA fonctionne directement dans votre navigateur, sur téléphone, tablette ou ordinateur. Il suffit d'une connexion internet et d'un compte pour votre association.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Comment payer mon abonnement ?</summary>
+          <p>En V1, le paiement se fait par Mobile Money (MTN, Airtel, Orange Money) ou par virement bancaire manuel. Après validation de votre demande d'abonnement, nous vous communiquons le numéro marchand et les instructions. Le paiement par carte arrive bientôt.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Puis-je changer de plan plus tard ?</summary>
+          <p>Oui. Vous pouvez passer du plan Gratuit au Starter ou au Pro — ou revenir à un plan inférieur — à tout moment, selon la taille et les besoins de votre association.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Mes données sont-elles séparées de celles des autres associations ?</summary>
+          <p>Oui. Chaque association dispose de son propre espace : aucune association ne voit les membres, les finances ou les documents d'une autre. Un membre appartenant à plusieurs associations choisit dans laquelle il entre à la connexion.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Que se passe-t-il après l'essai gratuit de 30 jours ?</summary>
+          <p>À la fin de l'essai gratuit du plan Starter, vous choisissez : continuer sur le plan Starter en payant l'abonnement, ou revenir gratuitement au plan Gratuit. Vos données restent accessibles et ne sont jamais supprimées sans votre accord.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA FINAL ============ -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="cta-final">
+        <h2>Prêt à faire grandir votre association ?</h2>
+        <p>Rejoignez FAMILLE F5 et les prochaines associations qui gèrent leur vie associative avec XORA.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="abonnement.html">Créer mon association</a>
+          <a class="btn btn-light" href="tarifs.html">Voir les prix</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo footer-logo" href="index.html"><span class="logo-mark" aria-hidden="true">X</span> XORA</a>
+        <p style="margin-top:1rem;">La plateforme qui fait grandir votre association. Tontines, réunions, entraide, assurance, prêts et paiements Mobile Money.</p>
+      </div>
+      <div>
+        <h4>Produit</h4>
+        <ul>
+          <li><a href="fonctionnalites.html">Fonctionnalités</a></li>
+          <li><a href="tarifs.html">Tarifs</a></li>
+          <li><a href="abonnement.html">S'abonner</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Aide</h4>
+        <ul>
+          <li><a href="index.html#faq">Questions fréquentes</a></li>
+          <li><a href="abonnement.html">Créer mon association</a></li>
+          <li><a href="tarifs.html">Comparer les plans</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:contact@lexora-inc.com">contact@lexora-inc.com</a></li>
+          <li>Lexora Inc.</li>
+          <li>Congo — Canada</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Lexora Inc. — Tous droits réservés.</span>
+      <span>XORA est une marque de Lexora Inc.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

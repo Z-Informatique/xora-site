@@ -1,0 +1,10 @@
+# XORA — site vitrine statique (Render)
+# Site 100 % statique : aucune commande de build, le dossier racine est publié tel quel.
+# Pas de règle de réécriture : c'est un site multi-pages (index, fonctionnalités,
+# tarifs, abonnement, merci), chaque page est servie directement.
+services:
+  - type: web
+    name: xora-site
+    env: static
+    buildCommand: ""
+    staticPublishPath: .

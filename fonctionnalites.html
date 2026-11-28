@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fonctionnalités — XORA</title>
+  <meta name="description" content="Découvrez les 12 modules de XORA : tontines, réunions, entraide, fonctionnement, assurance, prêts, charges, membres, documents, bilans, paiements Mobile Money et messagerie.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fonctionnalités — XORA">
+  <meta property="og:description" content="Tontines, réunions, entraide, assurance, prêts, paiements Mobile Money : tout pour gérer votre association.">
+  <meta property="og:site_name" content="XORA">
+  <meta name="theme-color" content="#0A1F44">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1F44'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='36' font-weight='800' fill='%236C4CF1' text-anchor='middle'%3EX%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="logo" href="index.html" aria-label="XORA — Accueil">
+      <span class="logo-mark" aria-hidden="true">X</span> XORA
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Ouvrir le menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="index.html">Accueil</a>
+      <a href="fonctionnalites.html" class="active" aria-current="page">Fonctionnalités</a>
+      <a href="tarifs.html">Tarifs</a>
+      <a href="abonnement.html">S'abonner</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="abonnement.html">Créer mon association</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="container">
+      <p class="breadcrumb"><a href="index.html">Accueil</a> / Fonctionnalités</p>
+      <h1>Une plateforme complète, pensée pour votre association</h1>
+      <p>Douze modules qui couvrent toute la vie associative — du premier jour de l'exercice au bilan final — avec des paramètres que votre association règle elle-même.</p>
+    </div>
+  </section>
+
+  <!-- Argent : tontines, prêts, charges, trésorerie -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">L'argent de l'association</span>
+        <h2>Gérez chaque franc, sans tableur</h2>
+        <p class="lead">Cotisations, tontines, prêts et dépenses : chaque mouvement est enregistré, visible par les dirigeants et retrouvable à tout moment.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="icon"><i data-lucide="coins"></i></div>
+          <h3>Tontines</h3>
+          <p>Des tontines de 3 à 12 mois, hebdomadaires, bimensuelles ou mensuelles. Plusieurs tontines de montants différents peuvent courir en même temps, avec plusieurs parts par membre et plusieurs bénéficiaires par réunion.</p>
+          <p>Une cotisation manquée met le membre en échec pour cette tontine, avec rattrapage possible au tour suivant et délai de grâce avant tout avis de retard.</p>
+        </article>
+        <article class="card">
+          <div class="icon teal"><i data-lucide="landmark"></i></div>
+          <h3>Prêts</h3>
+          <p>Un membre présente son dossier, le comité des sages et la commission finance l'examinent, puis le prêt est suivi dans la plateforme : intérêts calculés automatiquement au taux fixé par l'association, remboursements échelonnés et rappels.</p>
+        </article>
+        <article class="card">
+          <div class="icon gold"><i data-lucide="receipt"></i></div>
+          <h3>Charges</h3>
+          <p>Charges fixes — tenue payée une seule fois à l'adhésion, charges culturelles annuelles — et charges variables — sortie culturelle, cadeau à une association sœur : tout entre dans la comptabilité de l'association.</p>
+        </article>
+        <article class="card">
+          <div class="icon navy"><i data-lucide="wallet"></i></div>
+          <h3>Fonctionnement</h3>
+          <p>La cotisation annuelle de fonctionnement, plafonnée et paramétrable, est suivie membre par membre. Une obligation devient « En retard » après 4 réunions depuis le début de l'exercice.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><i data-lucide="smartphone"></i></div>
+          <h3>Paiements Mobile Money</h3>
+          <p>Chaque membre cotise depuis son propre compte : MTN Mobile Money, Airtel Money et Orange Money. Le paiement en espèces est déclaré par le membre puis contre-validé par la personne qui a reçu l'argent.</p>
+        </article>
+        <article class="card">
+          <div class="icon teal"><i data-lucide="bar-chart-3"></i></div>
+          <h3>Bilans de fin d'exercice</h3>
+          <p>À la fin de chaque année civile, un bilan général automatique est généré et chaque membre reçoit le sien : cotisations, présences, aides reçues et situation complète.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vie associative -->
+  <section class="section" style="background:#fff; border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow teal">La vie de l'association</span>
+        <h2>Réunions, solidarité et membres</h2>
+        <p class="lead">Ce qui fait vivre une association : se réunir, s'entraider et savoir où en est chacun.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="icon teal"><i data-lucide="users"></i></div>
+          <h3>Réunions</h3>
+          <p>Créez vos réunions, notez les présences, rédigez vos notes et partagez le compte rendu à tous les membres. L'assistant IA peut rédiger le compte rendu à partir de vos notes.</p>
+          <p>Chaque réunion produit aussi son rapport financier : encaissements du jour par volet, dépenses et tontines payées avec leurs bénéficiaires.</p>
+        </article>
+        <article class="card">
+          <div class="icon gold"><i data-lucide="heart-handshake"></i></div>
+          <h3>Entraide</h3>
+          <p>Campagnes d'entraide à montant fixe par membre — par exemple 1 000 FCFA — avec une petite retenue paramétrable conservée par l'association, le reste étant transféré au membre concerné.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><i data-lucide="shield-plus"></i></div>
+          <h3>Assurance</h3>
+          <p>Une cotisation pour être en règle, payable par tranches jusqu'au plafond fixé par l'association. Elle sert en cas de décès (parent, enfant ou membre), pour les aides sur demande et automatiquement pour les naissances.</p>
+          <p>Quand un événement survient, le montant du barème est réparti à parts égales entre les membres actifs et prélevé sur le solde d'assurance de chacun.</p>
+        </article>
+        <article class="card">
+          <div class="icon navy"><i data-lucide="contact"></i></div>
+          <h3>Membres</h3>
+          <p>Chaque membre a son espace personnel : statut, historique de cotisations, présences aux réunions, sanctions, documents le concernant. Un membre peut appartenir à plusieurs associations et choisit dans laquelle il entre à la connexion.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><i data-lucide="folder-open"></i></div>
+          <h3>Documents</h3>
+          <p>Statuts, procès-verbaux, reçus et factures centralisés dans l'association. Les dirigeants partagent les documents avec les bons membres, au bon moment.</p>
+        </article>
+        <article class="card">
+          <div class="icon navy"><i data-lucide="messages-square"></i></div>
+          <h3>Messagerie entre membres</h3>
+          <p>Les membres échangent directement entre eux, sans quitter la plateforme et sans exposer leurs coordonnées personnelles.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pour qui -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow gold">Trois types d'association</span>
+        <h2>XORA s'adapte à votre association</h2>
+        <p class="lead">À la création, choisissez le type qui correspond à votre fonctionnement. Vous pourrez activer d'autres volets ensuite.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="icon"><i data-lucide="layers"></i></div>
+          <h3>Générale</h3>
+          <p>L'association classique complète : réunions, tontines et aides, avec fonctionnement et assurance.</p>
+        </article>
+        <article class="card">
+          <div class="icon gold"><i data-lucide="heart-handshake"></i></div>
+          <h3>Entraide</h3>
+          <p>Seulement la solidarité entre membres : campagnes à montant fixe, sans tontine ni réunions régulières obligatoires.</p>
+        </article>
+        <article class="card">
+          <div class="icon teal"><i data-lucide="sparkles"></i></div>
+          <h3>Mixte</h3>
+          <p>Tous les volets : tontines, réunions, entraide, fonctionnement et assurance. La formule la plus complète.</p>
+        </article>
+      </div>
+      <p class="text-center muted mt-2">Et surtout : tout est paramétrable. Aucun montant, aucun barème, aucun seuil n'est figé dans XORA — votre association règle ses propres valeurs.</p>
+      <p class="text-center mt-2">
+        <a class="btn btn-primary" href="tarifs.html">Voir les prix</a>
+        <a class="btn btn-outline" href="abonnement.html">Créer mon association</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo footer-logo" href="index.html"><span class="logo-mark" aria-hidden="true">X</span> XORA</a>
+        <p style="margin-top:1rem;">La plateforme qui fait grandir votre association. Tontines, réunions, entraide, assurance, prêts et paiements Mobile Money.</p>
+      </div>
+      <div>
+        <h4>Produit</h4>
+        <ul>
+          <li><a href="fonctionnalites.html">Fonctionnalités</a></li>
+          <li><a href="tarifs.html">Tarifs</a></li>
+          <li><a href="abonnement.html">S'abonner</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Aide</h4>
+        <ul>
+          <li><a href="index.html#faq">Questions fréquentes</a></li>
+          <li><a href="abonnement.html">Créer mon association</a></li>
+          <li><a href="tarifs.html">Comparer les plans</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:contact@lexora-inc.com">contact@lexora-inc.com</a></li>
+          <li>Lexora Inc.</li>
+          <li>Congo — Canada</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Lexora Inc. — Tous droits réservés.</span>
+      <span>XORA est une marque de Lexora Inc.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

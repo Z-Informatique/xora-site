@@ -1,0 +1,460 @@
+// XORA — script.js
+// 100 % vanilla JS, aucune dépendance de build.
+// - Menu mobile
+// - Pictogrammes Lucide (CDN unpkg, licence ISC)
+// - Tarifs dynamiques : les plans viennent de la base de données via
+//   l'API publique de la plateforme (GET /api/v1/portail/plans).
+//   Les prix affichés ne sont donc jamais figés dans le site : ils sont
+//   configurés par Lexora Inc. dans l'espace super-admin.
+//   Si l'API est injoignable, un repli affiche les valeurs du seed
+//   (identiques à celles en base) avec une mention explicite.
+// - Bascule Mensuel / Annuel des tarifs
+// - Formulaire d'abonnement : envoi réel vers
+//   POST /api/v1/portail/souscrire (demande validée ensuite par le
+//   super-admin). En cas d'échec, aucune fausse confirmation.
+
+(function () {
+  "use strict";
+
+  /* ---------- Configuration (un seul endroit) ---------- */
+  // URL de base de l'API de la plateforme (préprod Render).
+  // À mettre à jour lors de la migration production (Hetzner).
+  var XORA_API_BASE = "https://lexora-api-hnrx.onrender.com";
+  var PLANS_URL = XORA_API_BASE + "/api/v1/portail/plans";
+  var SOUSCRIRE_URL = XORA_API_BASE + "/api/v1/portail/souscrire";
+
+  /* ---------- Pictogrammes Lucide ---------- */
+  function renderIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+  }
+  renderIcons();
+  // Si le CDN charge après le DOM, on réessaie une fois le script chargé.
+  window.addEventListener("load", renderIcons);
+
+  /* ---------- Menu mobile ---------- */
+  var toggle = document.querySelector(".menu-toggle");
+  var nav = document.getElementById("main-nav");
+  if (toggle && nav) {
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target.tagName === "A") nav.classList.remove("open");
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatPrix(valeur) {
+    if (valeur == null || isNaN(Number(valeur))) return null;
+    return Number(valeur).toLocaleString("fr-FR") + " FCFA";
+  }
+
+  /* ---------- Plans : repli = valeurs du seed en base ---------- */
+  // Utilisé UNIQUEMENT si l'API est injoignable. Ces valeurs sont
+  // identiques au seed des plans en base (Gratuit / Starter / Pro).
+  var FALLBACK_PLANS = [
+    {
+      id: null, nom: "Gratuit", description: "Pour découvrir XORA et gérer une petite association.",
+      prixMensuelXAF: 0, prixAnnuelXAF: 0, plafondMembres: 20, essaiJours: 0,
+      modulesInclus: ["Membres", "Tontines", "Cotisations", "Fonctionnement", "Assurance", "Trésorerie"],
+      options: []
+    },
+    {
+      id: null, nom: "Starter", description: "Pour les associations actives, avec réunions, prêts et entraide.",
+      prixMensuelXAF: 10000, prixAnnuelXAF: 100000, plafondMembres: 100, essaiJours: 30,
+      modulesInclus: ["Membres", "Tontines", "Cotisations", "Fonctionnement", "Assurance", "Trésorerie", "Entraide", "Charges", "Prêts", "Réunions"],
+      options: []
+    },
+    {
+      id: null, nom: "Pro", description: "Pour les grandes associations qui veulent tout, avec un accompagnement prioritaire.",
+      prixMensuelXAF: 25000, prixAnnuelXAF: 250000, plafondMembres: null, essaiJours: 0,
+      modulesInclus: ["Membres", "Tontines", "Cotisations", "Fonctionnement", "Assurance", "Trésorerie", "Entraide", "Charges", "Prêts", "Réunions"],
+      options: ["Assistant IA pour les comptes rendus", "Vitrine publique de l'association", "Support prioritaire"]
+    }
+  ];
+
+  /* ---------- Libellés des modules (noms stockés en base) ---------- */
+  var MODULE_LABELS = {
+    "Membres": "Membres", "Tontines": "Tontines", "Cotisations": "Cotisations",
+    "Fonctionnement": "Fonctionnement", "Assurance": "Assurance",
+    "Tresorerie": "Trésorerie", "Trésorerie": "Trésorerie",
+    "Entraide": "Entraide", "Charges": "Charges",
+    "Prets": "Prêts", "Prêts": "Prêts",
+    "Reunions": "Réunions", "Réunions": "Réunions",
+    "Dons": "Dons", "Aides": "Aides", "Documents": "Documents",
+    "Sanctions": "Sanctions", "Messagerie": "Messagerie"
+  };
+
+  function humaniserModule(code) {
+    if (MODULE_LABELS[code]) return MODULE_LABELS[code];
+    return String(code).replace(/([a-z])([A-Z])/g, "$1 $2");
+  }
+
+  // Options paramétrables du plan (OptionsJson en base) : clés connues
+  // + repli générique lisible pour les clés inconnues.
+  var OPTION_LABELS = {
+    "vitrine": "Vitrine publique de l'association",
+    "vitrinePublique": "Vitrine publique de l'association",
+    "supportPrioritaire": "Support prioritaire",
+    "ia": "Assistant IA pour les comptes rendus",
+    "assistantIA": "Assistant IA pour les comptes rendus"
+  };
+
+  function optionsDuPlan(plan) {
+    var out = [];
+    if (plan.options && plan.options.length) return plan.options.slice();
+    var raw = plan.optionsJson;
+    if (!raw) return out;
+    try {
+      var obj = JSON.parse(raw);
+      if (Array.isArray(obj)) return obj.map(humaniserModule);
+      Object.keys(obj).forEach(function (k) {
+        if (obj[k]) out.push(OPTION_LABELS[k] || humaniserModule(k));
+      });
+    } catch (e) { /* OptionsJson libre : ignoré si illisible */ }
+    return out;
+  }
+
+  function normaliserPlan(p) {
+    // L'API renvoie du camelCase (JsonSerializerDefaults.Web) ; on
+    // accepte aussi les autres casses par sécurité.
+    function pick() {
+      for (var i = 0; i < arguments.length; i++) {
+        if (p[arguments[i]] !== undefined) return p[arguments[i]];
+      }
+      return undefined;
+    }
+    return {
+      id: pick("id", "Id") || null,
+      nom: pick("nom", "Nom") || "Plan",
+      description: pick("description", "Description") || "",
+      prixMensuelXAF: pick("prixMensuelXAF", "PrixMensuelXAF", "prixMensuel", "PrixMensuel"),
+      prixAnnuelXAF: pick("prixAnnuelXAF", "PrixAnnuelXAF", "prixAnnuel", "PrixAnnuel"),
+      plafondMembres: pick("plafondMembres", "PlafondMembres"),
+      essaiJours: Number(pick("essaiJours", "EssaiJours") || 0),
+      modulesInclus: pick("modulesInclus", "ModulesInclus") || [],
+      optionsJson: pick("optionsJson", "OptionsJson") || null,
+      options: []
+    };
+  }
+
+  var plansCache = null;      // plans normalisés (API ou repli)
+  var plansDeSecours = false; // vrai si le repli est affiché
+  var plansPromise = null;
+
+  function chargerPlans() {
+    if (plansPromise) return plansPromise;
+    plansPromise = new Promise(function (resolve) {
+      var controleur = null;
+      var delai = null;
+      try {
+        controleur = new AbortController();
+        delai = setTimeout(function () { controleur.abort(); }, 8000);
+      } catch (e) { /* AbortController indisponible : pas de délai */ }
+      fetch(PLANS_URL, { headers: { "Accept": "application/json" }, signal: controleur ? controleur.signal : undefined })
+        .then(function (reponse) {
+          if (!reponse.ok) throw new Error("HTTP " + reponse.status);
+          return reponse.json();
+        })
+        .then(function (donnees) {
+          var liste = Array.isArray(donnees) ? donnees : (donnees.items || donnees.data || donnees.plans || []);
+          if (!Array.isArray(liste) || !liste.length) throw new Error("Aucun plan reçu");
+          plansCache = liste.map(normaliserPlan).sort(function (a, b) {
+            var pa = a.prixMensuelXAF == null ? Infinity : Number(a.prixMensuelXAF);
+            var pb = b.prixMensuelXAF == null ? Infinity : Number(b.prixMensuelXAF);
+            return pa - pb || String(a.nom).localeCompare(String(b.nom));
+          });
+          plansDeSecours = false;
+          resolve(plansCache);
+        })
+        .catch(function () {
+          plansCache = FALLBACK_PLANS.map(function (p) { return Object.assign({}, p, { modulesInclus: p.modulesInclus.slice(), options: p.options.slice() }); });
+          plansDeSecours = true;
+          resolve(plansCache);
+        })
+        .finally(function () { if (delai) clearTimeout(delai); });
+    });
+    return plansPromise;
+  }
+
+  function slugPlan(plan) {
+    return String(plan.nom).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
+  }
+
+  function refPlan(plan) {
+    // Référence stable pour les liens ?plan= : l'id quand l'API en
+    // fournit un, sinon le nom (mode repli).
+    return plan.id ? String(plan.id) : slugPlan(plan);
+  }
+
+  function trouverPlan(ref) {
+    if (!plansCache || !ref) return null;
+    ref = String(ref).toLowerCase();
+    for (var i = 0; i < plansCache.length; i++) {
+      var p = plansCache[i];
+      if ((p.id && String(p.id).toLowerCase() === ref) || slugPlan(p) === ref || String(p.nom).toLowerCase() === ref) return p;
+    }
+    return null;
+  }
+
+  /* ---------- Rendu des cartes de tarifs ---------- */
+  function cartePlan(plan, annuel, index) {
+    var mensuel = formatPrix(plan.prixMensuelXAF);
+    var annuelPrix = formatPrix(plan.prixAnnuelXAF);
+    var prixAffiche, note, suffixe;
+    if (annuel) {
+      prixAffiche = annuelPrix || mensuel;
+      note = annuelPrix ? "Facturé " + annuelPrix + " par an" : (mensuel ? "Facturé mensuellement" : "");
+      suffixe = annuelPrix ? "" : " <small>/ mois</small>";
+    } else {
+      prixAffiche = mensuel || annuelPrix;
+      note = mensuel ? (Number(plan.prixMensuelXAF) === 0 ? "Pour toujours" : "Facturé mensuellement") : "";
+      suffixe = prixAffiche ? " <small>/ mois</small>" : "";
+    }
+    if (!prixAffiche) {
+      prixAffiche = "Prix à confirmer";
+      note = "Contactez-nous pour ce plan.";
+      suffixe = "";
+    }
+    var plafond = plan.plafondMembres == null
+      ? "Membres illimités"
+      : "Jusqu'à " + plan.plafondMembres + " membres";
+    var essai = plan.essaiJours > 0
+      ? ' · <span class="trial">Essai gratuit ' + plan.essaiJours + ' jours</span>' : "";
+    var features = plan.modulesInclus.map(function (m) {
+      return '<li><i data-lucide="check"></i> ' + escapeHtml(humaniserModule(m)) + "</li>";
+    }).join("");
+    optionsDuPlan(plan).forEach(function (opt) {
+      features += '<li><i data-lucide="check"></i> ' + escapeHtml(opt) + "</li>";
+    });
+    var nomLower = String(plan.nom).toLowerCase();
+    var populaire = nomLower.indexOf("starter") !== -1 || (plansCache.length > 1 && index === 1);
+    var cls = "card price-card" + (populaire ? " popular" : "") + (nomLower.indexOf("pro") !== -1 ? " pro" : "");
+    var btnCls = populaire ? "btn btn-primary btn-block" : (nomLower.indexOf("pro") !== -1 ? "btn btn-gold btn-block" : "btn btn-outline btn-block");
+    var btnLabel = plan.essaiJours > 0 ? "Essayer " + escapeHtml(plan.nom) + " " + plan.essaiJours + " jours" : "Choisir " + escapeHtml(plan.nom);
+    var cta = (mensuel || annuelPrix)
+      ? '<a class="' + btnCls + '" href="abonnement.html?plan=' + encodeURIComponent(refPlan(plan)) + '">' + btnLabel + "</a>"
+      : '<a class="' + btnCls + '" href="abonnement.html?plan=' + encodeURIComponent(refPlan(plan)) + '">Demander ce plan</a>';
+    return '<article class="' + cls + '">' +
+      "<h3>" + escapeHtml(plan.nom) + "</h3>" +
+      '<p class="price">' + escapeHtml(prixAffiche) + suffixe + "</p>" +
+      '<p class="price-note">' + escapeHtml(note) + "</p>" +
+      '<p class="muted">' + escapeHtml(plafond) + essai + "</p>" +
+      (plan.description ? '<p class="muted">' + escapeHtml(plan.description) + "</p>" : "") +
+      '<ul class="price-features">' + features + "</ul>" + cta +
+      "</article>";
+  }
+
+  function afficherNoteSource() {
+    var notes = document.querySelectorAll("[data-plans-source-note]");
+    notes.forEach(function (el) {
+      el.style.display = plansDeSecours ? "" : "none";
+    });
+  }
+
+  function rendreTarifs() {
+    var conteneurs = document.querySelectorAll("[data-plans]");
+    if (!conteneurs.length) return;
+    var annuel = false;
+    var bascule = document.getElementById("billing-switch");
+    if (bascule) annuel = bascule.checked;
+    chargerPlans().then(function (plans) {
+      conteneurs.forEach(function (el) {
+        el.innerHTML = plans.map(function (p, i) { return cartePlan(p, annuel, i); }).join("");
+      });
+      afficherNoteSource();
+      renderIcons();
+    });
+  }
+
+  /* ---------- Bascule Mensuel / Annuel ---------- */
+  var billingSwitch = document.getElementById("billing-switch");
+  var monthlyLabel = document.getElementById("label-monthly");
+  var annualLabel = document.getElementById("label-annual");
+  function majLabelsBascule() {
+    if (!billingSwitch) return;
+    var annuel = billingSwitch.checked;
+    if (monthlyLabel) monthlyLabel.style.color = annuel ? "" : "var(--violet)";
+    if (annualLabel) annualLabel.style.color = annuel ? "var(--violet)" : "";
+  }
+  if (billingSwitch) {
+    billingSwitch.addEventListener("change", function () {
+      majLabelsBascule();
+      rendreTarifs();
+    });
+    majLabelsBascule();
+  }
+  rendreTarifs();
+
+  /* ---------- Formulaire d'abonnement ---------- */
+  var form = document.getElementById("subscribe-form");
+  if (!form) return;
+
+  var params = new URLSearchParams(window.location.search);
+  var planParam = (params.get("plan") || "").toLowerCase();
+  var picker = form.querySelector(".plan-picker");
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var planChoisi = null;
+
+  function construirePicker(plans) {
+    if (!picker) return;
+    picker.innerHTML = plans.map(function (plan, i) {
+      var ref = refPlan(plan);
+      var mensuel = formatPrix(plan.prixMensuelXAF);
+      var detail = mensuel
+        ? mensuel + " / mois · " + (plan.plafondMembres == null ? "illimité" : "jusqu'à " + plan.plafondMembres + " membres")
+        : "Prix à confirmer";
+      if (plan.essaiJours > 0) detail += " · essai " + plan.essaiJours + " jours";
+      return '<div class="plan-option">' +
+        '<input type="radio" id="plan-' + escapeHtml(ref) + '" name="plan" value="' + escapeHtml(ref) + '"' + (i === 0 ? " checked" : "") + ">" +
+        '<label for="plan-' + escapeHtml(ref) + '">' + escapeHtml(plan.nom) +
+        "<span>" + escapeHtml(detail) + "</span></label></div>";
+    }).join("");
+    preselectionnerPlan(plans);
+  }
+
+  function preselectionnerPlan(plans) {
+    if (!planParam) return;
+    var plan = trouverPlan(planParam);
+    if (!plan) return;
+    planChoisi = plan;
+    // Comparaison directe sur .value : pas de sélecteur CSS ici, car
+    // un id de plan (GUID) commencerait par un chiffre et CSS.escape
+    // le rendrait introuvable dans un sélecteur d'attribut.
+    var radios = form.querySelectorAll('input[name="plan"]');
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].value === refPlan(plan)) { radios[i].checked = true; break; }
+    }
+    var planTitle = document.getElementById("chosen-plan-name");
+    if (planTitle) planTitle.textContent = " — Plan " + plan.nom;
+  }
+
+  picker && chargerPlans().then(function (plans) {
+    construirePicker(plans);
+    afficherNoteSource();
+    renderIcons();
+  });
+
+  if (picker) {
+    picker.addEventListener("change", function () {
+      var coche = form.querySelector('input[name="plan"]:checked');
+      planChoisi = coche ? trouverPlan(coche.value) : null;
+      var planTitle = document.getElementById("chosen-plan-name");
+      if (planTitle) planTitle.textContent = planChoisi ? " — Plan " + planChoisi.nom : "";
+    });
+  }
+
+  var paymentBox = document.getElementById("payment-instructions");
+  var recap = document.getElementById("recap");
+  var errorBox = document.getElementById("form-error");
+  var errorText = document.getElementById("form-error-text");
+
+  function afficherErreur(message) {
+    if (errorBox) {
+      if (errorText) errorText.textContent = message;
+      errorBox.classList.add("visible");
+      errorBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      alert(message);
+    }
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (errorBox) errorBox.classList.remove("visible");
+    if (!form.reportValidity || form.reportValidity()) { /* champs requis OK */ }
+    else return;
+
+    // Le téléphone est gardé tel quel : le 0 initial n'est jamais retiré.
+    // Le serveur le normalise en E.164 Congo (242 + numéro à 9 chiffres).
+    var telephone = form.phone.value.trim();
+    var chiffres = telephone.replace(/\D/g, "");
+    var telValide = (chiffres.length === 9 && chiffres.charAt(0) === "0") ||
+      (chiffres.length === 12 && chiffres.indexOf("242") === 0) ||
+      (chiffres.length === 13 && chiffres.indexOf("2420") === 0);
+    if (!telValide) {
+      afficherErreur("Numéro de téléphone invalide : saisissez un numéro congolais à 9 chiffres (ex. 069446193) ou au format international +242.");
+      return;
+    }
+
+    var coche = form.querySelector('input[name="plan"]:checked');
+    var plan = coche ? trouverPlan(coche.value) : null;
+    // TypeAssociation côté API : "Generale" (sans accent), "Entraide", "Mixte".
+    var typeAssociation = form.type.value;
+    var periodicite = (form.periodicite && form.periodicite.value === "Annuelle") ? "Annuelle" : "Mensuelle";
+    var moyen = form.moyen ? form.moyen.value : "";
+    var demande = {
+      nomAssociation: form.association.value.trim(),
+      typeAssociation: typeAssociation,
+      ville: null,
+      pays: null,
+      presidentNom: form.president.value.trim(),
+      presidentEmail: form.email.value.trim(),
+      presidentTelephone: telephone,
+      planId: plan && plan.id ? plan.id : null,
+      periodicite: periodicite,
+      moyenPaiementPremierPeriode: moyen || null
+    };
+    var prixPlan = plan
+      ? formatPrix(periodicite === "Annuelle" ? plan.prixAnnuelXAF : plan.prixMensuelXAF) || "Prix à confirmer"
+      : "—";
+    var moyenLabel = { "MTN": "Mobile Money MTN", "Airtel": "Mobile Money Airtel", "Virement": "Virement bancaire" }[moyen] || "À préciser";
+
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Envoi en cours…"; }
+
+    fetch(SOUSCRIRE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(demande)
+    })
+      .then(function (reponse) {
+        if (!reponse.ok) {
+          return reponse.json().catch(function () { return null; }).then(function (corps) {
+            var detail = corps && (corps.detail || corps.title || corps.message);
+            throw new Error(detail || ("La plateforme a refusé la demande (HTTP " + reponse.status + ")."));
+          });
+        }
+        return reponse.json().catch(function () { return {}; });
+      })
+      .then(function () {
+        if (recap) {
+          recap.innerHTML =
+            "<dt>Plan choisi</dt><dd>" + escapeHtml(plan ? plan.nom : "—") + " — " + escapeHtml(prixPlan) +
+            " (" + (periodicite === "Annuelle" ? "annuel" : "mensuel") + ")</dd>" +
+            "<dt>Association</dt><dd>" + escapeHtml(demande.nomAssociation) + " (" + escapeHtml(typeAssociation) + ")</dd>" +
+            "<dt>Président(e)</dt><dd>" + escapeHtml(demande.presidentNom) + "</dd>" +
+            "<dt>Téléphone</dt><dd>" + escapeHtml(telephone) + "</dd>" +
+            "<dt>E-mail</dt><dd>" + escapeHtml(demande.presidentEmail) + "</dd>" +
+            "<dt>Membres estimés</dt><dd>" + escapeHtml(form.members.value) + "</dd>" +
+            "<dt>Paiement du premier mois</dt><dd>" + escapeHtml(moyenLabel) + "</dd>" +
+            (form.message.value.trim() ? "<dt>Message</dt><dd>" + escapeHtml(form.message.value.trim()) + "</dd>" : "");
+        }
+        if (paymentBox) {
+          paymentBox.classList.add("visible");
+          paymentBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        renderIcons();
+      })
+      .catch(function (err) {
+        afficherErreur("Votre demande n'a pas pu être envoyée : " + err.message +
+          " Vos informations sont conservées dans ce formulaire — réessayez dans quelques minutes ou écrivez-nous à contact@lexora-inc.com.");
+      })
+      .finally(function () {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Envoyer ma demande d'abonnement";
+        }
+      });
+  });
+})();

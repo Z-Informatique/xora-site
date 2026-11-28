@@ -1,0 +1,12 @@
+# Fichiers système / éditeurs
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Environnements locaux
+node_modules/
+.env
+.env.*
+!.env.example
