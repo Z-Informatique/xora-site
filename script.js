@@ -22,6 +22,7 @@
   var XORA_API_BASE = "https://lexora-api-hnrx.onrender.com";
   var PLANS_URL = XORA_API_BASE + "/api/v1/portail/plans";
   var SOUSCRIRE_URL = XORA_API_BASE + "/api/v1/portail/souscrire";
+  var CONTACT_URL = XORA_API_BASE + "/api/v1/portail/contact";
 
   /* ---------- Pictogrammes Lucide ---------- */
   function renderIcons() {
@@ -45,6 +46,27 @@
       if (e.target.tagName === "A") nav.classList.remove("open");
     });
   }
+
+
+  /* ---------- Guirlandes de Noël (28 novembre – 3 janvier) ---------- */
+  // Pendant la période de Noël, une guirlande lumineuse s'affiche
+  // au-dessus de la barre de menu, sur toutes les pages du site.
+  // Visible chaque année du 28 novembre au 3 janvier inclus.
+  // La guirlande est insérée avant le header (qui est sticky) : elle
+  // défile avec la page et reste visible en haut de page uniquement.
+  (function guirlandesNoel() {
+    var aujourdHui = new Date();
+    var mois = aujourdHui.getMonth(); // 0 = janvier
+    var jour = aujourdHui.getDate();
+    var enPeriode = (mois === 10 && jour >= 28) || mois === 11 || (mois === 0 && jour <= 3);
+    if (!enPeriode) return;
+    var header = document.querySelector(".site-header");
+    if (!header || !header.parentNode) return;
+    var guirlande = document.createElement("div");
+    guirlande.className = "guirlande";
+    guirlande.setAttribute("aria-hidden", "true");
+    header.parentNode.insertBefore(guirlande, header);
+  })();
 
   function escapeHtml(s) {
     return String(s == null ? "" : s)
@@ -296,6 +318,173 @@
     majLabelsBascule();
   }
   rendreTarifs();
+
+
+  /* ---------- Formulaire de contact ---------- */
+  // Envoi réel vers POST /api/v1/portail/contact (déjà live côté
+  // plateforme ; les messages arrivent dans le menu « Messages de
+  // contact » de l'espace super-admin). Même protection que
+  // l'abonnement : ALTCHA + honeypot + temps minimum. Le bloc est
+  // placé avant le formulaire d'abonnement car le script s'arrête
+  // plus bas si ce dernier est absent de la page.
+  var contactForm = document.getElementById("contact-form");
+  if (contactForm) {
+    var contactChargeLe = Date.now();
+    var widgetAltchaContact = document.getElementById("altcha-contact");
+    var captchaContact = { dispo: false, verifie: false, payload: null };
+
+    function hexContact(octets) {
+      var hex = "";
+      try {
+        var buf = new Uint8Array(octets);
+        window.crypto.getRandomValues(buf);
+        for (var i = 0; i < buf.length; i++) hex += ("0" + buf[i].toString(16)).slice(-2);
+      } catch (e) {
+        for (var j = 0; j < octets; j++) hex += ("0" + Math.floor(Math.random() * 256).toString(16)).slice(-2);
+      }
+      return hex;
+    }
+
+    // Défi ALTCHA v3 non signé (même forme que createChallenge sans
+    // secret HMAC) : SHA-256, préfixe « 00 », coût 10000.
+    function defiContact() {
+      return {
+        parameters: {
+          algorithm: "SHA-256",
+          nonce: hexContact(16),
+          salt: hexContact(16),
+          cost: 10000,
+          keyLength: 32,
+          keyPrefix: "00",
+          expiresAt: Math.floor(Date.now() / 1000) + 600
+        }
+      };
+    }
+
+    function configurerAltchaContact() {
+      if (!widgetAltchaContact || typeof widgetAltchaContact.configure !== "function") return;
+      widgetAltchaContact.configure({ challenge: defiContact(), language: "fr", auto: "off", type: "checkbox" });
+      captchaContact.dispo = true;
+    }
+
+    if (widgetAltchaContact) {
+      widgetAltchaContact.addEventListener("statechange", function (ev) {
+        captchaContact.verifie = ev.detail && ev.detail.state === "verified";
+        if (captchaContact.verifie) {
+          var champ = contactForm.querySelector('input[name="altcha"]');
+          if (champ && champ.value) captchaContact.payload = champ.value;
+        }
+      });
+      widgetAltchaContact.addEventListener("verified", function (ev) {
+        captchaContact.verifie = true;
+        if (ev.detail && ev.detail.payload) captchaContact.payload = ev.detail.payload;
+      });
+      widgetAltchaContact.addEventListener("load", function () { if (!captchaContact.dispo) configurerAltchaContact(); });
+      if (window.customElements && window.customElements.whenDefined) {
+        window.customElements.whenDefined("altcha-widget").then(configurerAltchaContact);
+      } else {
+        configurerAltchaContact();
+      }
+    }
+
+    var contactBtn = contactForm.querySelector('button[type="submit"]');
+    var contactOk = document.getElementById("contact-success");
+    var contactErr = document.getElementById("contact-error");
+    var contactErrText = document.getElementById("contact-error-text");
+
+    function afficherErreurContact(message) {
+      if (contactErr) {
+        if (contactErrText) contactErrText.textContent = message;
+        contactErr.classList.add("visible");
+        contactErr.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        alert(message);
+      }
+    }
+
+    contactForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (contactErr) contactErr.classList.remove("visible");
+      if (!contactForm.reportValidity || contactForm.reportValidity()) { /* champs requis OK */ }
+      else {
+        var etatCaptcha = null;
+        try { etatCaptcha = widgetAltchaContact && widgetAltchaContact.getState ? widgetAltchaContact.getState() : null; } catch (err) { /* ignore */ }
+        if (etatCaptcha === "verifying") {
+          afficherErreurContact("Vérification anti-robot en cours, veuillez patienter quelques secondes puis renvoyer votre message.");
+        } else if (captchaContact.dispo && !captchaContact.verifie) {
+          afficherErreurContact("Vérification anti-robot : veuillez cocher la case « Je ne suis pas un robot » avant d'envoyer votre message.");
+        }
+        return;
+      }
+
+      // --- Contrôles anti-robot (avant l'envoi) ---
+      var piege = contactForm.querySelector("#siteweb-contact");
+      if (piege && piege.value.trim() !== "") {
+        afficherErreurContact("Votre message n'a pas pu être envoyé. Si vous êtes un humain, écrivez-nous à contact@lexora-inc.com.");
+        return;
+      }
+      if (Date.now() - contactChargeLe < 4000) {
+        afficherErreurContact("Veuillez patienter quelques secondes avant d'envoyer le formulaire.");
+        return;
+      }
+      if (captchaContact.dispo && !captchaContact.verifie) {
+        afficherErreurContact("Vérification anti-robot : veuillez cocher la case « Je ne suis pas un robot » avant d'envoyer votre message.");
+        return;
+      }
+
+      var messageContact = {
+        nom: contactForm.nom.value.trim(),
+        email: contactForm.email.value.trim(),
+        message: contactForm.message.value.trim()
+      };
+      // Payload ALTCHA (vérification serveur à venir) : lu dans le champ
+      // caché créé par le widget, ou gardé depuis l'évènement « verified ».
+      var champAltcha = contactForm.querySelector('input[name="altcha"]');
+      if (champAltcha && champAltcha.value) messageContact.altcha = champAltcha.value;
+      else if (captchaContact.payload) messageContact.altcha = captchaContact.payload;
+
+      if (contactBtn) { contactBtn.disabled = true; contactBtn.textContent = "Envoi en cours…"; }
+
+      fetch(CONTACT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(messageContact)
+      })
+        .then(function (reponse) {
+          if (!reponse.ok) {
+            return reponse.json().catch(function () { return null; }).then(function (corps) {
+              var detail = corps && (corps.detail || corps.title || corps.message);
+              throw new Error(detail || ("La plateforme a refusé le message (HTTP " + reponse.status + ")."));
+            });
+          }
+          return reponse.json().catch(function () { return {}; });
+        })
+        .then(function () {
+          contactForm.style.display = "none";
+          if (contactOk) {
+            contactOk.classList.add("visible");
+            contactOk.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          renderIcons();
+        })
+        .catch(function (err) {
+          afficherErreurContact("Votre message n'a pas pu être envoyé : " + err.message +
+            " Vos informations sont conservées dans ce formulaire — réessayez dans quelques minutes ou écrivez-nous à contact@lexora-inc.com.");
+          if (widgetAltchaContact && typeof widgetAltchaContact.reset === "function") {
+            widgetAltchaContact.reset();
+            captchaContact.verifie = false;
+            captchaContact.payload = null;
+            configurerAltchaContact();
+          }
+        })
+        .finally(function () {
+          if (contactBtn) {
+            contactBtn.disabled = false;
+            contactBtn.textContent = "Envoyer mon message";
+          }
+        });
+    });
+  }
 
   /* ---------- Formulaire d'abonnement ---------- */
   var form = document.getElementById("subscribe-form");

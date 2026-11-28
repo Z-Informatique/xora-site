@@ -404,3 +404,52 @@ p { margin: 0 0 1em; }
 .captcha-zone altcha-widget { display: block; }
 /* Champ piège : hors écran pour les humains, visible dans le DOM pour les robots. */
 .hp-field { position: absolute !important; left: -9999px !important; top: auto !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- Guirlandes de Noël (28 novembre – 3 janvier) ---------- */
+/* Guirlande dessinée en pur CSS (ampoules en dégradés répétés + fil
+   courbe), aucune ressource externe. Affichée par script.js pendant
+   la période de Noël, au-dessus de la barre de menu. */
+.guirlande {
+  position: relative;
+  height: 34px;
+  background-color: #0A1F44;
+  background-image:
+    radial-gradient(circle 5px at 14px 24px, #FF4757 96%, transparent 100%),
+    radial-gradient(circle 5px at 52px 29px, #FFB020 96%, transparent 100%),
+    radial-gradient(circle 5px at 90px 24px, #00BFA6 96%, transparent 100%),
+    radial-gradient(circle 5px at 128px 29px, #FF4757 96%, transparent 100%),
+    radial-gradient(circle 5px at 166px 24px, #FFB020 96%, transparent 100%),
+    radial-gradient(circle 5px at 204px 29px, #00BFA6 96%, transparent 100%);
+  background-size: 216px 34px;
+  background-repeat: repeat-x;
+  overflow: hidden;
+}
+.guirlande::before {
+  content: "";
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 2px;
+  height: 16px;
+  border-bottom: 2px solid #2E8B57;
+  border-radius: 50%;
+}
+.guirlande::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle 9px at 14px 24px, rgba(255, 71, 87, 0.35) 96%, transparent 100%),
+    radial-gradient(circle 9px at 52px 29px, rgba(255, 176, 32, 0.35) 96%, transparent 100%),
+    radial-gradient(circle 9px at 90px 24px, rgba(0, 191, 166, 0.35) 96%, transparent 100%),
+    radial-gradient(circle 9px at 128px 29px, rgba(255, 71, 87, 0.35) 96%, transparent 100%),
+    radial-gradient(circle 9px at 166px 24px, rgba(255, 176, 32, 0.35) 96%, transparent 100%),
+    radial-gradient(circle 9px at 204px 29px, rgba(0, 191, 166, 0.35) 96%, transparent 100%);
+  background-size: 216px 34px;
+  background-repeat: repeat-x;
+  animation: guirlande-scintille 2.4s ease-in-out infinite;
+}
+@keyframes guirlande-scintille {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
