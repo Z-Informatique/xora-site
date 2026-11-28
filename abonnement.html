@@ -16,6 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <!-- ALTCHA 3.7.0 (MIT, open source) : captcha par preuve de travail, sans suivi ni puzzle -->
+  <script src="https://cdn.jsdelivr.net/npm/altcha@3.7.0/dist/main/altcha.min.js" type="module" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/altcha@3.7.0/dist/main/altcha.i18n.min.js" type="module" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -116,6 +119,16 @@
             <div class="field full">
               <label for="message">Message (facultatif)</label>
               <textarea id="message" name="message" rows="4" placeholder="Dites-nous en quelques mots ce que votre association attend de XORA…"></textarea>
+            </div>
+          </div>
+
+          <div class="field full captcha-zone">
+            <altcha-widget id="altcha" type="checkbox" language="fr" auto="off" name="altcha"></altcha-widget>
+            <p class="hint">Protection anti-robot : cochez la case, la vérification se fait automatiquement en arrière-plan, sans puzzle ni image à déchiffrer. Aucune donnée personnelle n'est collectée.</p>
+            <!-- Honeypot : champ invisible pour les humains, rempli par les robots qui remplissent tous les champs -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="siteweb">Laissez ce champ vide</label>
+              <input type="text" id="siteweb" name="siteweb" tabindex="-1" autocomplete="off">
             </div>
           </div>
 

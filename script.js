@@ -301,6 +301,76 @@
   var form = document.getElementById("subscribe-form");
   if (!form) return;
 
+  /* ----- Protection anti-robot : ALTCHA + honeypot + temps minimum ----- */
+  // ALTCHA 3.7.0 (MIT, open source, sans suivi) : le navigateur résout une
+  // preuve de travail SHA-256 en arrière-plan quand l'utilisateur coche la
+  // case. Le défi est généré ici, côté site, en attendant que la plateforme
+  // fournisse son propre défi signé et vérifie la solution côté serveur
+  // (petite évolution API à planifier : GET /api/v1/portail/captcha/
+  // challenge + vérification HMAC avec altcha-lib-dotnet). En attendant,
+  // le widget bloque déjà les robots qui remplissent le formulaire dans un
+  // navigateur ; le payload « altcha » est transmis dans la demande pour
+  // la future vérification serveur. Si le script ALTCHA ne charge pas
+  // (CDN indisponible, contexte non sécurisé), le formulaire reste
+  // utilisable : honeypot et temps minimum s'appliquent toujours.
+  var formChargeLe = Date.now();
+  var widgetAltcha = document.getElementById("altcha");
+  var captchaEtat = { dispo: false, verifie: false, payload: null };
+
+  function hexAleatoire(octets) {
+    var hex = "";
+    try {
+      var buf = new Uint8Array(octets);
+      window.crypto.getRandomValues(buf);
+      for (var i = 0; i < buf.length; i++) hex += ("0" + buf[i].toString(16)).slice(-2);
+    } catch (e) {
+      for (var j = 0; j < octets; j++) hex += ("0" + Math.floor(Math.random() * 256).toString(16)).slice(-2);
+    }
+    return hex;
+  }
+
+  // Défi ALTCHA v3 non signé (même forme que createChallenge sans secret
+  // HMAC) : SHA-256, préfixe « 00 » (~256 essais attendus), coût 10000.
+  function genererDefi() {
+    return {
+      parameters: {
+        algorithm: "SHA-256",
+        nonce: hexAleatoire(16),
+        salt: hexAleatoire(16),
+        cost: 10000,
+        keyLength: 32,
+        keyPrefix: "00",
+        expiresAt: Math.floor(Date.now() / 1000) + 600
+      }
+    };
+  }
+
+  function configurerAltcha() {
+    if (!widgetAltcha || typeof widgetAltcha.configure !== "function") return;
+    widgetAltcha.configure({ challenge: genererDefi(), language: "fr", auto: "off", type: "checkbox" });
+    captchaEtat.dispo = true;
+  }
+
+  if (widgetAltcha) {
+    widgetAltcha.addEventListener("statechange", function (ev) {
+      captchaEtat.verifie = ev.detail && ev.detail.state === "verified";
+      if (captchaEtat.verifie) {
+        var champ = form.querySelector('input[name="altcha"]');
+        if (champ && champ.value) captchaEtat.payload = champ.value;
+      }
+    });
+    widgetAltcha.addEventListener("verified", function (ev) {
+      captchaEtat.verifie = true;
+      if (ev.detail && ev.detail.payload) captchaEtat.payload = ev.detail.payload;
+    });
+    widgetAltcha.addEventListener("load", function () { if (!captchaEtat.dispo) configurerAltcha(); });
+    if (window.customElements && window.customElements.whenDefined) {
+      window.customElements.whenDefined("altcha-widget").then(configurerAltcha);
+    } else {
+      configurerAltcha();
+    }
+  }
+
   var params = new URLSearchParams(window.location.search);
   var planParam = (params.get("plan") || "").toLowerCase();
   var picker = form.querySelector(".plan-picker");
@@ -374,7 +444,19 @@
     e.preventDefault();
     if (errorBox) errorBox.classList.remove("visible");
     if (!form.reportValidity || form.reportValidity()) { /* champs requis OK */ }
-    else return;
+    else {
+      // reportValidity() est faux : le plus souvent, c'est le captcha
+      // ALTCHA non coché (le widget bloque la validation native tant qu'il
+      // n'est pas vérifié). Sans ce message, l'envoi échouerait en silence.
+      var etatCaptcha = null;
+      try { etatCaptcha = widgetAltcha && widgetAltcha.getState ? widgetAltcha.getState() : null; } catch (e) { /* ignore */ }
+      if (etatCaptcha === "verifying") {
+        afficherErreur("Vérification anti-robot en cours, veuillez patienter quelques secondes puis renvoyer votre demande.");
+      } else if (captchaEtat.dispo && !captchaEtat.verifie) {
+        afficherErreur("Vérification anti-robot : veuillez cocher la case « Je ne suis pas un robot » avant d'envoyer votre demande.");
+      }
+      return;
+    }
 
     // Le téléphone est gardé tel quel : le 0 initial n'est jamais retiré.
     // Le serveur le normalise en E.164 Congo (242 + numéro à 9 chiffres).
@@ -385,6 +467,24 @@
       (chiffres.length === 13 && chiffres.indexOf("2420") === 0);
     if (!telValide) {
       afficherErreur("Numéro de téléphone invalide : saisissez un numéro congolais à 9 chiffres (ex. 069446193) ou au format international +242.");
+      return;
+    }
+
+    // --- Contrôles anti-robot (avant l'envoi) ---
+    // Honeypot : un robot qui remplit tous les champs se trahit.
+    var piege = form.querySelector("#siteweb");
+    if (piege && piege.value.trim() !== "") {
+      afficherErreur("Votre demande n'a pas pu être envoyée. Si vous êtes un humain, écrivez-nous à contact@lexora-inc.com.");
+      return;
+    }
+    // Temps minimum : un humain met plus de 4 secondes à remplir le formulaire.
+    if (Date.now() - formChargeLe < 4000) {
+      afficherErreur("Veuillez patienter quelques secondes avant d'envoyer le formulaire.");
+      return;
+    }
+    // Captcha ALTCHA : exigé quand le widget est disponible.
+    if (captchaEtat.dispo && !captchaEtat.verifie) {
+      afficherErreur("Vérification anti-robot : veuillez cocher la case « Je ne suis pas un robot » avant d'envoyer votre demande.");
       return;
     }
 
@@ -409,6 +509,11 @@
     var prixPlan = plan
       ? formatPrix(periodicite === "Annuelle" ? plan.prixAnnuelXAF : plan.prixMensuelXAF) || "Prix à confirmer"
       : "—";
+    // Payload ALTCHA (vérification serveur à venir) : lu dans le champ
+    // caché créé par le widget, ou gardé depuis l'évènement « verified ».
+    var champAltcha = form.querySelector('input[name="altcha"]');
+    if (champAltcha && champAltcha.value) demande.altcha = champAltcha.value;
+    else if (captchaEtat.payload) demande.altcha = captchaEtat.payload;
     var moyenLabel = { "MTN": "Mobile Money MTN", "Airtel": "Mobile Money Airtel", "Virement": "Virement bancaire" }[moyen] || "À préciser";
 
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Envoi en cours…"; }
@@ -449,6 +554,13 @@
       .catch(function (err) {
         afficherErreur("Votre demande n'a pas pu être envoyée : " + err.message +
           " Vos informations sont conservées dans ce formulaire — réessayez dans quelques minutes ou écrivez-nous à contact@lexora-inc.com.");
+        // Nouveau défi pour la prochaine tentative.
+        if (widgetAltcha && typeof widgetAltcha.reset === "function") {
+          widgetAltcha.reset();
+          captchaEtat.verifie = false;
+          captchaEtat.payload = null;
+          configurerAltcha();
+        }
       })
       .finally(function () {
         if (submitBtn) {

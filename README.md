@@ -105,6 +105,34 @@ python3 -m http.server 8000
 aucune commande de build). Le déploiement se fait depuis le dépôt GitHub du
 projet ; chaque push sur la branche principale redéploie le site.
 
+## Protection anti-robot (formulaire d'abonnement)
+
+Le formulaire `abonnement.html` est protégé par trois couches, sans
+aucun service tiers de suivi :
+
+- **ALTCHA 3.7.0 (MIT)** — captcha open source par preuve de travail
+  (SHA-256) : le visiteur coche une case, le navigateur résout le défi en
+  arrière-plan, sans puzzle ni image. Widget chargé depuis jsDelivr
+  (version épinglée `altcha@3.7.0`, `dist/main/altcha.min.js` +
+  `altcha.i18n.min.js` pour les libellés français). Le défi est généré
+  côté site en attendant que la plateforme le fournisse.
+- **Honeypot** — champ invisible `siteweb` : un robot qui remplit tous
+  les champs se trahit, l'envoi est bloqué côté site.
+- **Temps minimum** — l'envoi est refusé moins de 4 secondes après le
+  chargement du formulaire.
+
+Le payload ALTCHA est transmis dans la demande (`altcha`) pour la
+future vérification serveur.
+
+**Vérification serveur (à venir, côté plateforme)** — pour bloquer
+aussi les robots qui appellent l'API directement, l'API devra vérifier
+le payload : endpoint de défi `GET /api/v1/portail/captcha/challenge`
++ vérification HMAC dans `POST /api/v1/portail/souscrire`, avec la
+bibliothèque officielle `altcha-lib-dotnet` (MIT). Sans cette
+vérification, le captcha bloque les robots qui remplissent le
+formulaire dans un navigateur, pas les appels directs à l'API
+(l'API a déjà une limitation de débit).
+
 ## Contact
 
 - E-mail de contact affiché sur le site : **contact@lexora-inc.com**

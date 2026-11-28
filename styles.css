@@ -398,3 +398,9 @@ p { margin: 0 0 1em; }
 .legal p, .legal li { line-height: 1.7; }
 .legal ul { margin: 0.5rem 0 1rem 1.2rem; }
 .legal .updated { color: var(--muted); font-size: 0.95rem; }
+
+/* ---------- Captcha ALTCHA + honeypot ---------- */
+.captcha-zone { margin-top: 1.1rem; }
+.captcha-zone altcha-widget { display: block; }
+/* Champ piège : hors écran pour les humains, visible dans le DOM pour les robots. */
+.hp-field { position: absolute !important; left: -9999px !important; top: auto !important; width: 1px; height: 1px; overflow: hidden; }
