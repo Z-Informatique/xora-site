@@ -613,39 +613,6 @@
   }
   afficherCompteurVues();
 
-  /* ---------- Publicité flottante (accueil) ---------- */
-  // Bannière LWS 229 en flottant à gauche, visible uniquement entre la
-  // section Fonctionnalités et la section Tarifs. Le bouton × la ferme
-  // pour la session (sessionStorage). Masquée par défaut dans le HTML.
-  var pubFlottante = document.getElementById("pub-flottante");
-  if (pubFlottante) {
-    var pubFermee = false;
-    try { pubFermee = window.sessionStorage.getItem("xora-pub-fermee") === "1"; } catch (e) {}
-    var pubBoutonFermer = pubFlottante.querySelector(".pub-fermer");
-    if (pubBoutonFermer) {
-      pubBoutonFermer.addEventListener("click", function () {
-        pubFlottante.hidden = true;
-        pubFermee = true;
-        try { window.sessionStorage.setItem("xora-pub-fermee", "1"); } catch (e) {}
-      });
-    }
-    var sectionFonctionnalites = document.getElementById("fonctionnalites");
-    var sectionTarifs = document.getElementById("tarifs");
-    function majPubFlottante() {
-      if (pubFermee || !sectionFonctionnalites || !sectionTarifs) { pubFlottante.hidden = true; return; }
-      var hautFonctionnalites = sectionFonctionnalites.getBoundingClientRect().top;
-      var hautTarifs = sectionTarifs.getBoundingClientRect().top;
-      // Visible une fois la section Fonctionnalités bien dans la fenêtre
-      // (seuil 80 %), cachée dès que la section Tarifs l'est aussi.
-      var seuil = window.innerHeight * 0.8;
-      pubFlottante.hidden = !(hautFonctionnalites < seuil && hautTarifs >= seuil);
-    }
-    window.addEventListener("scroll", majPubFlottante, { passive: true });
-    window.addEventListener("resize", majPubFlottante);
-    majPubFlottante();
-  }
-
-
   /* ---------- Formulaire de contact ---------- */
   // Envoi réel vers POST /api/v1/portail/contact (déjà live côté
   // plateforme ; les messages arrivent dans le menu « Messages de

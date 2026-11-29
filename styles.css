@@ -478,12 +478,6 @@ body.cookies-banniere-visible .whatsapp-float { bottom: 12.5rem; }
 body.cookies-banniere-visible .visites-flottant { bottom: 16.4rem; }
 
 /* ---------- Zones publicitaires (partenaire LWS) ---------- */
-/* ---------- Publicité flottante (accueil) ---------- */
-.pub-flottante { position: fixed; left: 1rem; top: 50%; transform: translateY(-50%); z-index: 40; width: min(300px, calc(100vw - 2rem)); background: #fff; border: 1px solid var(--border); border-radius: 0.75rem; box-shadow: var(--shadow); padding: 0.6rem; }
-.pub-flottante[hidden] { display: none; }
-.pub-flottante img { display: block; width: 100%; height: auto; border-radius: 0.4rem; }
-.pub-flottante .pub-fermer { position: absolute; top: -0.6rem; right: -0.6rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--navy); font-size: 1.1rem; line-height: 1; cursor: pointer; box-shadow: var(--shadow); padding: 0; }
-@media (max-width: 640px) { .pub-flottante { width: min(240px, calc(100vw - 2rem)); } }
 .banniere-pub { text-align: center; padding: 0.6rem 0; }
 .banniere-pub img { max-width: 100%; height: auto; border-radius: 8px; }
 .pub-label {
