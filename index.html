@@ -220,6 +220,52 @@
     </div>
   </section>
 
+  <!-- ============ NOS ASSOCIATIONS PARTENAIRES ============ -->
+  <!-- Chiffres alimentés par l'API publique GET /api/v1/portail/statistiques.
+       Aucun chiffre ni nom figé ici : la section est masquée par défaut
+       (attribut hidden) et ne s'affiche que si l'API répond. Si l'API est
+       injoignable, la section est retirée par script.js. -->
+  <section class="section partenaires-section" data-partenaires-section hidden>
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Nos associations partenaires</span>
+        <h2>Elles grandissent avec XORA</h2>
+        <p class="lead">Des associations de toutes tailles gèrent déjà leur vie associative sur XORA.</p>
+      </div>
+      <div class="grid grid-3 partenaires-grid">
+        <article class="card partenaire-stat">
+          <div class="icon"><i data-lucide="users"></i></div>
+          <b data-partenaires-nb-associations>—</b>
+          <span>associations partenaires</span>
+        </article>
+        <article class="card partenaire-stat">
+          <div class="icon teal"><i data-lucide="user-check"></i></div>
+          <b data-partenaires-nb-membres>—</b>
+          <span>membres au total</span>
+        </article>
+        <article class="card partenaire-bienvenue" data-partenaires-derniere>
+          <div class="icon gold"><i data-lucide="party-popper"></i></div>
+          <h3 data-partenaires-bienvenue></h3>
+          <p data-partenaires-derniere-date>Dernière association à nous rejoindre</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VISITES DU SITE ============ -->
+  <!-- Compteur alimenté par GET /api/v1/portail/statistiques-visites
+       (total + top pays, agrégé et anonyme). Masqué par défaut, retiré
+       si l'API est injoignable. -->
+  <section class="section visites-section" data-visites-bloc hidden>
+    <div class="container">
+      <div class="visites-bloc">
+        <p class="visites-total"><i data-lucide="eye"></i> <b data-visites-total>—</b> visites du site</p>
+        <ul class="visites-pays" data-visites-pays></ul>
+        <p class="visites-note">Visites comptées de façon anonyme — pays uniquement, une visite par jour maximum. Voir notre <a href="confidentialite.html">politique de confidentialité</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ CONFIANCE / SÉCURITÉ ============ -->
   <section class="section" style="padding-top:0;">
     <div class="container">
