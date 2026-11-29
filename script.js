@@ -340,9 +340,11 @@
   /* ---------- Beacon de visite (compteur de vues) ---------- */
   // POST /api/v1/portail/visite au chargement, fire-and-forget : un
   // échec réseau ne bloque jamais l'affichage. Une seule fois par
-  // session et par page (sessionStorage) ; le serveur déduplique de
-  // toute façon à 1 visite / IP / jour et ne conserve jamais l'IP en
-  // clair (le pays seul est dérivé de l'IP, cf. confidentialite.html).
+  // session et par page (marqueur sessionStorage posé après le succès
+  // du POST, pour retenter au chargement suivant en cas d'échec) ; le
+  // serveur déduplique de toute façon à 1 visite / IP / jour et ne
+  // conserve jamais l'IP en clair (le pays seul est dérivé de l'IP,
+  // cf. confidentialite.html).
   function nomPageCourante() {
     var chemin = window.location.pathname || "/";
     var base = chemin.split("/").pop() || "index.html";
@@ -356,16 +358,23 @@
     try {
       if (window.sessionStorage && window.sessionStorage.getItem(cle)) return;
     } catch (e) { /* sessionStorage indisponible : on envoie quand même */ }
-    try {
-      if (window.sessionStorage) window.sessionStorage.setItem(cle, "1");
-    } catch (e) { /* ignore */ }
+    // Le marqueur n'est posé qu'après le succès du POST : si l'envoi
+    // échoue (API en redéploiement, réseau coupé), le chargement suivant
+    // retentera au lieu de ne jamais renvoyer la visite.
+    function marquerEnvoye() {
+      try {
+        if (window.sessionStorage) window.sessionStorage.setItem(cle, "1");
+      } catch (e) { /* ignore */ }
+    }
     try {
       fetch(VISITE_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({ page: page }),
         keepalive: true
-      }).catch(function () { /* fire-and-forget : échec silencieux */ });
+      }).then(function (reponse) {
+        if (reponse && reponse.ok) marquerEnvoye();
+      }).catch(function () { /* fire-and-forget : échec silencieux, nouvelle tentative au prochain chargement */ });
     } catch (e) { /* fetch indisponible : rien à faire */ }
   }
   envoyerVisite();
@@ -436,7 +445,13 @@
 
   function formaterDateFr(iso) {
     if (!iso) return "";
-    var d = new Date(iso);
+    // Date calendaire : parser année/mois/jour en composantes locales
+    // pour éviter le décalage d'un jour (new Date("2026-11-24") = minuit
+    // UTC, affiché 23 novembre à Toronto).
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+    var d = m
+      ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+      : new Date(iso);
     if (isNaN(d.getTime())) return "";
     try { return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); }
     catch (e) { return iso; }
