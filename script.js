@@ -9,6 +9,12 @@
 //   Si l'API est injoignable, un repli affiche les valeurs du seed
 //   (identiques à celles en base) avec une mention explicite.
 // - Bascule Mensuel / Annuel des tarifs
+// - Portail public (lot Portail Statistiques) : beacon de visite
+//   POST /api/v1/portail/visite (une fois par session et par page),
+//   zone partenaires alimentée par GET /api/v1/portail/statistiques
+//   et compteur de vues par GET /api/v1/portail/statistiques-visites.
+//   Aucun chiffre figé : si l'API est injoignable, les blocs sont
+//   simplement masqués.
 // - Formulaire d'abonnement : envoi réel vers
 //   POST /api/v1/portail/souscrire (demande validée ensuite par le
 //   super-admin). En cas d'échec, aucune fausse confirmation.
@@ -23,6 +29,18 @@
   var PLANS_URL = XORA_API_BASE + "/api/v1/portail/plans";
   var SOUSCRIRE_URL = XORA_API_BASE + "/api/v1/portail/souscrire";
   var CONTACT_URL = XORA_API_BASE + "/api/v1/portail/contact";
+  // Portail public — statistiques partenaires et suivi des visites
+  // (lot Portail Statistiques, 2026-11-28). Contrats figés par le brief :
+  //   GET  /api/v1/portail/statistiques        -> { nbAssociationsPartenaires, nbMembresTotal, derniereAssociation: { nom, dateAdhesion } }
+  //   POST /api/v1/portail/visite             -> body { "page": "index" }
+  //   GET  /api/v1/portail/statistiques-visites -> { total, parPays: [{ pays, total }], parPage: [{ page, total }] }
+  //   (l'API renvoie « total » par pays/page ; « vues » est accepté
+  //   aussi par tolérance dans normaliserStatsVisites).
+  // Comme pour les plans, aucun chiffre n'est figé dans le site : si
+  // l'API est injoignable, les blocs concernés sont simplement masqués.
+  var STATS_URL = XORA_API_BASE + "/api/v1/portail/statistiques";
+  var VISITE_URL = XORA_API_BASE + "/api/v1/portail/visite";
+  var STATS_VISITES_URL = XORA_API_BASE + "/api/v1/portail/statistiques-visites";
 
   /* ---------- Pictogrammes Lucide ---------- */
   function renderIcons() {
@@ -318,6 +336,186 @@
     majLabelsBascule();
   }
   rendreTarifs();
+
+  /* ---------- Beacon de visite (compteur de vues) ---------- */
+  // POST /api/v1/portail/visite au chargement, fire-and-forget : un
+  // échec réseau ne bloque jamais l'affichage. Une seule fois par
+  // session et par page (sessionStorage) ; le serveur déduplique de
+  // toute façon à 1 visite / IP / jour et ne conserve jamais l'IP en
+  // clair (le pays seul est dérivé de l'IP, cf. confidentialite.html).
+  function nomPageCourante() {
+    var chemin = window.location.pathname || "/";
+    var base = chemin.split("/").pop() || "index.html";
+    var nom = base.replace(/\.html?$/i, "").replace(/[^a-z0-9_-]/gi, "") || "index";
+    return nom.toLowerCase();
+  }
+
+  function envoyerVisite() {
+    var page = nomPageCourante();
+    var cle = "xora-visite:" + page;
+    try {
+      if (window.sessionStorage && window.sessionStorage.getItem(cle)) return;
+    } catch (e) { /* sessionStorage indisponible : on envoie quand même */ }
+    try {
+      if (window.sessionStorage) window.sessionStorage.setItem(cle, "1");
+    } catch (e) { /* ignore */ }
+    try {
+      fetch(VISITE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ page: page }),
+        keepalive: true
+      }).catch(function () { /* fire-and-forget : échec silencieux */ });
+    } catch (e) { /* fetch indisponible : rien à faire */ }
+  }
+  envoyerVisite();
+
+  /* ---------- Statistiques partenaires + vues (accueil) ---------- */
+  // Même modèle que chargerPlans() : fetch avec délai de 8 s, repli
+  // gracieux = bloc masqué, JAMAIS de chiffres en dur.
+  function fetchJsonAvecDelai(url) {
+    return new Promise(function (resolve, reject) {
+      var controleur = null;
+      var delai = null;
+      try {
+        controleur = new AbortController();
+        delai = setTimeout(function () { controleur.abort(); }, 8000);
+      } catch (e) { /* AbortController indisponible : pas de délai */ }
+      fetch(url, { headers: { "Accept": "application/json" }, signal: controleur ? controleur.signal : undefined })
+        .then(function (reponse) {
+          if (!reponse.ok) throw new Error("HTTP " + reponse.status);
+          return reponse.json();
+        })
+        .then(resolve, reject)
+        .finally(function () { if (delai) clearTimeout(delai); });
+    });
+  }
+
+  function pickChamp(obj) {
+    for (var i = 1; i < arguments.length; i++) {
+      if (obj && obj[arguments[i]] !== undefined && obj[arguments[i]] !== null) return obj[arguments[i]];
+    }
+    return undefined;
+  }
+
+  function normaliserStatsPartenaires(d) {
+    if (!d || typeof d !== "object") return null;
+    var nbAsso = Number(pickChamp(d, "nbAssociationsPartenaires", "NbAssociationsPartenaires"));
+    var nbMembres = Number(pickChamp(d, "nbMembresTotal", "NbMembresTotal"));
+    if (isNaN(nbAsso) || isNaN(nbMembres)) return null;
+    var derniere = pickChamp(d, "derniereAssociation", "DerniereAssociation") || null;
+    var nomDerniere = null, dateDerniere = null;
+    if (derniere && typeof derniere === "object") {
+      nomDerniere = pickChamp(derniere, "nom", "Nom") || null;
+      dateDerniere = pickChamp(derniere, "dateAdhesion", "DateAdhesion") || null;
+    }
+    return { nbAssociations: nbAsso, nbMembres: nbMembres, derniereNom: nomDerniere, derniereDate: dateDerniere };
+  }
+
+  function normaliserStatsVisites(d) {
+    if (!d || typeof d !== "object") return null;
+    var total = Number(pickChamp(d, "total", "Total"));
+    if (isNaN(total)) return null;
+    var parPays = pickChamp(d, "parPays", "ParPays") || [];
+    if (!Array.isArray(parPays)) parPays = [];
+    return {
+      total: total,
+      parPays: parPays.map(function (e) {
+        return {
+          pays: String(pickChamp(e, "pays", "Pays") || ""),
+          vues: Number(pickChamp(e, "vues", "Vues", "total", "Total") || 0)
+        };
+      }).filter(function (e) { return e.pays && e.vues > 0; })
+    };
+  }
+
+  function formaterNombre(n) {
+    try { return Number(n).toLocaleString("fr-FR"); }
+    catch (e) { return String(n); }
+  }
+
+  function formaterDateFr(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try { return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); }
+    catch (e) { return iso; }
+  }
+
+  function nomPays(code) {
+    // Nom lisible du pays à partir du code ISO (affichage seulement,
+    // aucune donnée en dur) ; repli = code brut.
+    try {
+      if (window.Intl && Intl.DisplayNames) {
+        var noms = new Intl.DisplayNames(["fr"], { type: "region" });
+        return noms.of(String(code).toUpperCase()) || code;
+      }
+    } catch (e) { /* ignore */ }
+    return code;
+  }
+
+  function afficherPartenaires() {
+    var section = document.querySelector("[data-partenaires-section]");
+    if (!section) return;
+    // La section est masquée par défaut (attribut hidden) : elle ne
+    // s'affiche que si l'API répond avec des données valides.
+    fetchJsonAvecDelai(STATS_URL)
+      .then(function (donnees) { return normaliserStatsPartenaires(donnees); })
+      .then(function (stats) {
+        if (!stats) { section.remove(); return; }
+        var elAsso = document.querySelector("[data-partenaires-nb-associations]");
+        var elMembres = document.querySelector("[data-partenaires-nb-membres]");
+        var elBienvenue = document.querySelector("[data-partenaires-bienvenue]");
+        if (elAsso) elAsso.textContent = formaterNombre(stats.nbAssociations);
+        if (elMembres) elMembres.textContent = formaterNombre(stats.nbMembres);
+        if (elBienvenue) {
+          if (stats.derniereNom) {
+            // Texte de bienvenue statique côté site ; seul le nom vient
+            // de l'API (décision utilisateur : nom public).
+            elBienvenue.textContent = "Bienvenue à " + stats.derniereNom + " !";
+            var elDate = document.querySelector("[data-partenaires-derniere-date]");
+            if (elDate) {
+              var dateTxt = formaterDateFr(stats.derniereDate);
+              elDate.textContent = dateTxt ? "Dernière association à nous rejoindre — " + dateTxt : "Dernière association à nous rejoindre";
+            }
+          } else {
+            elBienvenue.textContent = "";
+            var bloc = document.querySelector("[data-partenaires-derniere]");
+            if (bloc) bloc.style.display = "none";
+          }
+        }
+        section.hidden = false;
+        renderIcons();
+      })
+      .catch(function () { section.remove(); });
+  }
+  afficherPartenaires();
+
+  function afficherCompteurVues() {
+    var bloc = document.querySelector("[data-visites-bloc]");
+    if (!bloc) return;
+    fetchJsonAvecDelai(STATS_VISITES_URL)
+      .then(function (donnees) { return normaliserStatsVisites(donnees); })
+      .then(function (stats) {
+        if (!stats) { bloc.remove(); return; }
+        var elTotal = document.querySelector("[data-visites-total]");
+        if (elTotal) elTotal.textContent = formaterNombre(stats.total);
+        var liste = document.querySelector("[data-visites-pays]");
+        if (liste) {
+          var top = stats.parPays.slice().sort(function (a, b) { return b.vues - a.vues; }).slice(0, 3);
+          if (!top.length) { liste.innerHTML = ""; }
+          else {
+            liste.innerHTML = top.map(function (e) {
+              return "<li><span>" + escapeHtml(nomPays(e.pays)) + "</span><b>" + escapeHtml(formaterNombre(e.vues)) + " vue" + (e.vues > 1 ? "s" : "") + "</b></li>";
+            }).join("");
+          }
+        }
+        bloc.hidden = false;
+        renderIcons();
+      })
+      .catch(function () { bloc.remove(); });
+  }
+  afficherCompteurVues();
 
 
   /* ---------- Formulaire de contact ---------- */
