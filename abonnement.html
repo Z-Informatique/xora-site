@@ -94,6 +94,15 @@
               </select>
             </div>
             <div class="field">
+              <label for="ville">Ville <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="ville" name="ville" required maxlength="100" autocomplete="address-level2" placeholder="Ex. Pointe-Noire">
+            </div>
+            <div class="field">
+              <label for="pays">Pays</label>
+              <input type="text" id="pays" name="pays" maxlength="100" autocomplete="country-name" placeholder="République du Congo">
+              <span class="hint">Si vide, « République du Congo » sera utilisé.</span>
+            </div>
+            <div class="field">
               <label for="periodicite">Période de facturation <span class="req" aria-hidden="true">*</span></label>
               <select id="periodicite" name="periodicite" required>
                 <option value="Mensuelle">Mensuelle</option>
