@@ -47,7 +47,7 @@
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="eyebrow">Par Lexora Inc. — Pour les associations du Congo</span>
+        <span class="eyebrow">Par Lexora Inc. — Pour les associations du monde</span>
         <h1>XORA — La plateforme qui fait grandir <span class="grad">votre association</span></h1>
         <p class="lead">Tontines, réunions, entraide, assurance, prêts et paiements Mobile Money : gérez toute la vie de votre association dans un seul endroit, simple et transparent.</p>
         <div class="hero-actions">
@@ -198,24 +198,29 @@
     </div>
   </section>
 
-  <!-- ============ PILOTE FAMILLE F5 ============ -->
+  <!-- ============ BANDEAU DYNAMIQUE — DERNIÈRE ASSOCIATION ============ -->
+  <!-- Titre, texte, bouton et chiffres alimentés par l'API publique
+       GET /api/v1/portail/statistiques (même appel que la zone
+       partenaires). Aucun nom de président, aucune statistique de
+       l'association : les chiffres sont ceux de la plateforme entière.
+       Si l'API est injoignable, le contenu statique ci-dessous reste
+       affiché (générique, sans président ni chiffres d'association). -->
   <section class="section">
     <div class="container">
-      <div class="band">
+      <div class="band" data-band>
         <div class="band-grid">
           <div>
             <span class="eyebrow gold">Déjà en service au Congo</span>
-            <h2>FAMILLE F5, première association pilote</h2>
-            <p>La première association à utiliser XORA au quotidien : ses membres cotisent, suivent leurs tontines et reçoivent leurs bilans directement sur la plateforme.</p>
-            <a class="btn btn-gold" href="abonnement.html">Rejoindre XORA comme FAMILLE F5</a>
+            <h2 data-band-titre>FAMILLE F5, première association pilote</h2>
+            <p data-band-texte>La première association à utiliser XORA au quotidien : ses membres cotisent, suivent leurs tontines et reçoivent leurs bilans directement sur la plateforme.</p>
+            <a class="btn btn-gold" href="abonnement.html" data-band-cta>Rejoindre XORA comme FAMILLE F5</a>
           </div>
           <div class="stat-row">
-            <div class="stat"><b>8</b><span>membres actifs</span></div>
-            <div class="stat"><b>1</b><span>association pilote</span></div>
-            <div class="stat"><b>2026</b><span>exercice en cours</span></div>
+            <div class="stat"><b data-band-stat1>12</b><span data-band-stat1-label>modules pour tout gérer</span></div>
+            <div class="stat"><b data-band-stat2>3</b><span data-band-stat2-label>plans d'abonnement</span></div>
+            <div class="stat"><b data-band-stat3>100</b><span data-band-stat3-label>% open source</span></div>
           </div>
         </div>
-        <p style="margin: 1.6rem 0 0; font-size: 0.95rem;">Président : <strong style="color:#fff;">KEMLEKEU BORIS</strong> — FAMILLE F5, Congo.</p>
       </div>
     </div>
   </section>
@@ -248,20 +253,6 @@
           <h3 data-partenaires-bienvenue></h3>
           <p data-partenaires-derniere-date>Dernière association à nous rejoindre</p>
         </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ VISITES DU SITE ============ -->
-  <!-- Compteur alimenté par GET /api/v1/portail/statistiques-visites
-       (total + top pays, agrégé et anonyme). Masqué par défaut, retiré
-       si l'API est injoignable. -->
-  <section class="section visites-section" data-visites-bloc hidden>
-    <div class="container">
-      <div class="visites-bloc">
-        <p class="visites-total"><i data-lucide="eye"></i> <b data-visites-total>—</b> visites du site</p>
-        <ul class="visites-pays" data-visites-pays></ul>
-        <p class="visites-note">Visites comptées de façon anonyme — pays uniquement, une visite par jour maximum. Voir notre <a href="confidentialite.html">politique de confidentialité</a>.</p>
       </div>
     </div>
   </section>
@@ -317,6 +308,16 @@
       <p class="pricing-note" data-plans-source-note style="display:none;">Tarifs affichés à titre indicatif : la plateforme est momentanément injoignable, les prix seront confirmés à la validation de votre demande.</p>
       <p class="pricing-note">Prix en francs CFA (XAF), configurés par Lexora Inc. Paiement en V1 par Mobile Money (MTN, Airtel, Orange Money) ou virement bancaire manuel. Le paiement par carte arrive bientôt.</p>
       <p class="text-center mt-2"><a href="tarifs.html">Voir le détail des tarifs →</a></p>
+    </div>
+  </section>
+
+  <!-- ============ PUBLICITÉ — PARTENAIRE LWS ============ -->
+  <section class="section pub-section">
+    <div class="container">
+      <div class="banniere-pub">
+        <span class="pub-label">Publicité</span>
+        <a href="https://affiliation.lws-hosting.com/statistics/click/229/279460718" target="_blank" /><img src="https://affiliation.lws-hosting.com/banners/viewbanner/229/279460718" border="0" /></a><br />
+      </div>
     </div>
   </section>
 
@@ -394,6 +395,7 @@
           <li><a href="tarifs.html">Comparer les plans</a></li>
           <li><a href="cgu.html">Conditions générales d'utilisation</a></li>
           <li><a href="confidentialite.html">Politique de confidentialité</a></li>
+          <li><a href="politique-cookies.html">Politique des cookies</a></li>
         </ul>
       </div>
       <div>

@@ -364,27 +364,42 @@ p { margin: 0 0 1em; }
 }
 .partenaire-bienvenue h3 { color: #fff; margin-bottom: 0.3rem; }
 .partenaire-bienvenue p { color: #c6d0e8; margin-bottom: 0; }
-.visites-section { padding-top: 0; padding-bottom: 2rem; }
-.visites-bloc {
-  max-width: 720px; margin: 0 auto; text-align: center;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); box-shadow: var(--shadow);
-  padding: 1.4rem 1.6rem;
+
+/* ---------- Compteur de visites flottant (discret, bas à droite) ---------- */
+.visites-flottant[hidden] { display: none; }
+.visites-flottant {
+  position: fixed; right: 1.1rem; bottom: 4.9rem; z-index: 60;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;
 }
-.visites-total { font-size: 1.1rem; color: var(--navy); margin-bottom: 0.6rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
-.visites-total svg { width: 20px; height: 20px; color: var(--violet); }
-.visites-total b { font-size: 1.4rem; color: var(--violet); }
+.visites-pastille {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.92); color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 0.35rem 0.8rem; font-size: 0.82rem; font-weight: 600;
+  box-shadow: 0 4px 14px rgba(10, 31, 68, 0.12); cursor: pointer;
+}
+.visites-pastille:hover { border-color: var(--violet); color: var(--navy); }
+.visites-pastille svg { width: 15px; height: 15px; color: var(--violet); }
+.visites-pastille b { color: var(--violet); font-size: 0.95rem; }
+.visites-detail {
+  width: 260px; max-width: calc(100vw - 2.2rem);
+  background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(10, 31, 68, 0.18); padding: 0.9rem 1rem;
+  text-align: left;
+}
+.visites-detail-titre { font-weight: 800; color: var(--navy); margin-bottom: 0.5rem; }
 .visites-pays {
-  list-style: none; margin: 0 0 0.8rem; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center;
+  list-style: none; margin: 0 0 0.6rem; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
 }
 .visites-pays li {
-  display: flex; gap: 0.5rem; align-items: center;
-  background: var(--violet-soft); border-radius: 999px; padding: 0.3rem 0.9rem;
-  font-size: 0.9rem; color: var(--navy);
+  display: flex; gap: 0.4rem; align-items: center;
+  background: var(--violet-soft); border-radius: 999px; padding: 0.25rem 0.7rem;
+  font-size: 0.85rem; color: var(--navy);
 }
 .visites-pays li b { color: var(--violet); }
-.visites-note { font-size: 0.85rem; color: var(--muted); margin-bottom: 0; }
+.visites-note { font-size: 0.82rem; color: var(--muted); margin-bottom: 0; }
+
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
@@ -444,52 +459,29 @@ p { margin: 0 0 1em; }
 .captcha-zone altcha-widget { display: block; }
 /* Champ piège : hors écran pour les humains, visible dans le DOM pour les robots. */
 .hp-field { position: absolute !important; left: -9999px !important; top: auto !important; width: 1px; height: 1px; overflow: hidden; }
+/* ---------- Bannière cookies ---------- */
+.cookies-banniere {
+  position: fixed; left: 1.1rem; bottom: 1.1rem; z-index: 70;
+  width: min(430px, calc(100vw - 2.2rem));
+  background: var(--navy); color: #fff;
+  border-radius: var(--radius); box-shadow: 0 12px 34px rgba(10, 31, 68, 0.4);
+  padding: 1.1rem 1.2rem;
+}
+.cookies-banniere p { color: #dbe2f2; margin-bottom: 0.9rem; font-size: 0.92rem; }
+.cookies-banniere p strong { color: #fff; }
+.cookies-banniere a { color: var(--gold); font-weight: 700; }
+.cookies-actions { display: flex; gap: 0.6rem; }
+.cookies-actions .btn-outline { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+.cookies-actions .btn-outline:hover { border-color: #fff; background: rgba(255, 255, 255, 0.08); }
+/* Tant que la bannière est affichée, les flottants du bas remontent. */
+body.cookies-banniere-visible .whatsapp-float { bottom: 12.5rem; }
+body.cookies-banniere-visible .visites-flottant { bottom: 16.4rem; }
 
-/* ---------- Guirlandes de Noël (28 novembre – 3 janvier) ---------- */
-/* Guirlande dessinée en pur CSS (ampoules en dégradés répétés + fil
-   courbe), aucune ressource externe. Affichée par script.js pendant
-   la période de Noël, au-dessus de la barre de menu. */
-.guirlande {
-  position: relative;
-  height: 34px;
-  background-color: #0A1F44;
-  background-image:
-    radial-gradient(circle 5px at 14px 24px, #FF4757 96%, transparent 100%),
-    radial-gradient(circle 5px at 52px 29px, #FFB020 96%, transparent 100%),
-    radial-gradient(circle 5px at 90px 24px, #00BFA6 96%, transparent 100%),
-    radial-gradient(circle 5px at 128px 29px, #FF4757 96%, transparent 100%),
-    radial-gradient(circle 5px at 166px 24px, #FFB020 96%, transparent 100%),
-    radial-gradient(circle 5px at 204px 29px, #00BFA6 96%, transparent 100%);
-  background-size: 216px 34px;
-  background-repeat: repeat-x;
-  overflow: hidden;
-}
-.guirlande::before {
-  content: "";
-  position: absolute;
-  left: -4%;
-  right: -4%;
-  top: 2px;
-  height: 16px;
-  border-bottom: 2px solid #2E8B57;
-  border-radius: 50%;
-}
-.guirlande::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle 9px at 14px 24px, rgba(255, 71, 87, 0.35) 96%, transparent 100%),
-    radial-gradient(circle 9px at 52px 29px, rgba(255, 176, 32, 0.35) 96%, transparent 100%),
-    radial-gradient(circle 9px at 90px 24px, rgba(0, 191, 166, 0.35) 96%, transparent 100%),
-    radial-gradient(circle 9px at 128px 29px, rgba(255, 71, 87, 0.35) 96%, transparent 100%),
-    radial-gradient(circle 9px at 166px 24px, rgba(255, 176, 32, 0.35) 96%, transparent 100%),
-    radial-gradient(circle 9px at 204px 29px, rgba(0, 191, 166, 0.35) 96%, transparent 100%);
-  background-size: 216px 34px;
-  background-repeat: repeat-x;
-  animation: guirlande-scintille 2.4s ease-in-out infinite;
-}
-@keyframes guirlande-scintille {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
+/* ---------- Zones publicitaires (partenaire LWS) ---------- */
+.pub-section { padding-top: 0; padding-bottom: 2rem; }
+.banniere-pub { text-align: center; padding: 0.6rem 0; }
+.banniere-pub img { max-width: 100%; height: auto; border-radius: 8px; }
+.pub-label {
+  display: block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 0.4rem;
 }

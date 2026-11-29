@@ -66,24 +66,41 @@
   }
 
 
-  /* ---------- Guirlandes de Noël (28 novembre – 3 janvier) ---------- */
-  // Pendant la période de Noël, une guirlande lumineuse s'affiche
-  // au-dessus de la barre de menu, sur toutes les pages du site.
-  // Visible chaque année du 28 novembre au 3 janvier inclus.
-  // La guirlande est insérée avant le header (qui est sticky) : elle
-  // défile avec la page et reste visible en haut de page uniquement.
-  (function guirlandesNoel() {
-    var aujourdHui = new Date();
-    var mois = aujourdHui.getMonth(); // 0 = janvier
-    var jour = aujourdHui.getDate();
-    var enPeriode = (mois === 10 && jour >= 28) || mois === 11 || (mois === 0 && jour <= 3);
-    if (!enPeriode) return;
-    var header = document.querySelector(".site-header");
-    if (!header || !header.parentNode) return;
-    var guirlande = document.createElement("div");
-    guirlande.className = "guirlande";
-    guirlande.setAttribute("aria-hidden", "true");
-    header.parentNode.insertBefore(guirlande, header);
+
+  /* ---------- Bannière cookies ---------- */
+  // Affichée en bas à gauche tant que le visiteur n'a pas choisi
+  // (accepter / refuser). Le choix est conservé en localStorage
+  // (clé xora-cookies-choix). Le site n'utilise aucun cookie
+  // publicitaire ni de suivi : voir politique-cookies.html.
+  // Pendant son affichage, les éléments flottants du bas de page
+  // (WhatsApp, compteur) sont remontés (classe sur <body>).
+  (function banniereCookies() {
+    var CLE = "xora-cookies-choix";
+    var dejaChoisi = false;
+    try { dejaChoisi = !!(window.localStorage && window.localStorage.getItem(CLE)); }
+    catch (e) { dejaChoisi = false; }
+    if (dejaChoisi) return;
+    var banniere = document.createElement("div");
+    banniere.className = "cookies-banniere";
+    banniere.setAttribute("role", "dialog");
+    banniere.setAttribute("aria-label", "Informations sur les cookies");
+    banniere.innerHTML =
+      "<p><strong>Nous utilisons des cookies.</strong> XORA utilise uniquement des cookies techniques : votre choix ici, et le comptage anonyme des visites par pays. Aucun cookie publicitaire, aucun suivi. <a href=\"politique-cookies.html\">En savoir plus</a></p>" +
+      "<div class=\"cookies-actions\">" +
+        "<button type=\"button\" class=\"btn btn-gold btn-sm\" data-cookies-accepter>Accepter</button>" +
+        "<button type=\"button\" class=\"btn btn-outline btn-sm\" data-cookies-refuser>Refuser</button>" +
+      "</div>";
+    function enregistrer(choix) {
+      try { if (window.localStorage) window.localStorage.setItem(CLE, choix); } catch (e) { /* ignore */ }
+      if (document.body) document.body.classList.remove("cookies-banniere-visible");
+      if (banniere.parentNode) banniere.parentNode.removeChild(banniere);
+    }
+    var btnAccepter = banniere.querySelector("[data-cookies-accepter]");
+    var btnRefuser = banniere.querySelector("[data-cookies-refuser]");
+    if (btnAccepter) btnAccepter.addEventListener("click", function () { enregistrer("accepte"); });
+    if (btnRefuser) btnRefuser.addEventListener("click", function () { enregistrer("refuse"); });
+    if (document.body) document.body.classList.add("cookies-banniere-visible");
+    document.body.appendChild(banniere);
   })();
 
   function escapeHtml(s) {
@@ -499,6 +516,30 @@
             if (bloc) bloc.style.display = "none";
           }
         }
+        // Bandeau dynamique (accueil) : titre, texte et bouton = dernière
+        // association ; chiffres = plateforme uniquement (jamais les
+        // statistiques de l'association, jamais de nom de président).
+        var bandTitre = document.querySelector("[data-band-titre]");
+        var bandTexte = document.querySelector("[data-band-texte]");
+        var bandCta = document.querySelector("[data-band-cta]");
+        if (stats.derniereNom) {
+          if (bandTitre) bandTitre.textContent = "Bienvenue à " + stats.derniereNom + " !";
+          if (bandTexte) {
+            var dateTxt = formaterDateFr(stats.derniereDate);
+            bandTexte.textContent = dateTxt
+              ? "Dernière association à avoir rejoint XORA, le " + dateTxt + ". Comme elle, gérez tontines, réunions, entraide, assurance et paiements Mobile Money dans un seul endroit."
+              : "Dernière association à avoir rejoint XORA. Comme elle, gérez tontines, réunions, entraide, assurance et paiements Mobile Money dans un seul endroit.";
+          }
+          if (bandCta) bandCta.textContent = "Rejoindre XORA comme " + stats.derniereNom;
+        }
+        var b1 = document.querySelector("[data-band-stat1]");
+        var b1l = document.querySelector("[data-band-stat1-label]");
+        var b2 = document.querySelector("[data-band-stat2]");
+        var b2l = document.querySelector("[data-band-stat2-label]");
+        if (b1) b1.textContent = formaterNombre(stats.nbAssociations);
+        if (b1l) b1l.textContent = "associations partenaires";
+        if (b2) b2.textContent = formaterNombre(stats.nbMembres);
+        if (b2l) b2l.textContent = "membres au total";
         section.hidden = false;
         renderIcons();
       })
@@ -507,15 +548,39 @@
   afficherPartenaires();
 
   function afficherCompteurVues() {
-    var bloc = document.querySelector("[data-visites-bloc]");
-    if (!bloc) return;
+    // Pastille flottante discrète en bas à droite, juste au-dessus du
+    // bouton WhatsApp (toutes les pages). Le total seul est affiché ;
+    // un clic déplie le détail (top pays + note de confidentialité).
+    // Créée masquée : elle ne s'affiche que si l'API répond.
+    var flottant = document.createElement("div");
+    flottant.className = "visites-flottant";
+    flottant.hidden = true;
+    flottant.innerHTML =
+      '<button type="button" class="visites-pastille" aria-expanded="false" aria-controls="visites-detail">' +
+        '<i data-lucide="eye"></i> <b data-visites-total>—</b>&nbsp;visites' +
+      "</button>" +
+      '<div class="visites-detail" id="visites-detail" hidden>' +
+        '<p class="visites-detail-titre">Visites du site</p>' +
+        '<ul class="visites-pays" data-visites-pays></ul>' +
+        '<p class="visites-note">Visites comptées de façon anonyme — pays uniquement, une visite par jour maximum. Voir notre <a href="confidentialite.html">politique de confidentialité</a>.</p>' +
+      "</div>";
+    document.body.appendChild(flottant);
+    var pastille = flottant.querySelector(".visites-pastille");
+    var detail = flottant.querySelector(".visites-detail");
+    if (pastille && detail) {
+      pastille.addEventListener("click", function () {
+        var ouvert = detail.hidden;
+        detail.hidden = !ouvert;
+        pastille.setAttribute("aria-expanded", ouvert ? "true" : "false");
+      });
+    }
     fetchJsonAvecDelai(STATS_VISITES_URL)
       .then(function (donnees) { return normaliserStatsVisites(donnees); })
       .then(function (stats) {
-        if (!stats) { bloc.remove(); return; }
-        var elTotal = document.querySelector("[data-visites-total]");
+        if (!stats) { flottant.remove(); return; }
+        var elTotal = flottant.querySelector("[data-visites-total]");
         if (elTotal) elTotal.textContent = formaterNombre(stats.total);
-        var liste = document.querySelector("[data-visites-pays]");
+        var liste = flottant.querySelector("[data-visites-pays]");
         if (liste) {
           var top = stats.parPays.slice().sort(function (a, b) { return b.vues - a.vues; }).slice(0, 3);
           if (!top.length) { liste.innerHTML = ""; }
@@ -525,10 +590,15 @@
             }).join("");
           }
         }
-        bloc.hidden = false;
+        // 3e chiffre du bandeau dynamique (accueil) : total des visites.
+        var b3 = document.querySelector("[data-band-stat3]");
+        var b3l = document.querySelector("[data-band-stat3-label]");
+        if (b3) b3.textContent = formaterNombre(stats.total);
+        if (b3l) b3l.textContent = "visites du site";
+        flottant.hidden = false;
         renderIcons();
       })
-      .catch(function () { bloc.remove(); });
+      .catch(function () { flottant.remove(); });
   }
   afficherCompteurVues();
 
@@ -868,7 +938,7 @@
       (chiffres.length === 12 && chiffres.indexOf("242") === 0) ||
       (chiffres.length === 13 && chiffres.indexOf("2420") === 0);
     if (!telValide) {
-      afficherErreur("Numéro de téléphone invalide : saisissez un numéro congolais à 9 chiffres (ex. 069446193) ou au format international +242.");
+      afficherErreur("Numéro de téléphone invalide : saisissez un numéro congolais à 9 chiffres (ex. 06 000 00 00) ou au format international +242.");
       return;
     }
 
@@ -898,6 +968,7 @@
     var moyen = form.moyen ? form.moyen.value : "";
     var demande = {
       nomAssociation: form.association.value.trim(),
+      sigle: (form.sigle ? form.sigle.value.trim() : "") || null,
       typeAssociation: typeAssociation,
       ville: null,
       pays: null,
@@ -940,6 +1011,7 @@
             "<dt>Plan choisi</dt><dd>" + escapeHtml(plan ? plan.nom : "—") + " — " + escapeHtml(prixPlan) +
             " (" + (periodicite === "Annuelle" ? "annuel" : "mensuel") + ")</dd>" +
             "<dt>Association</dt><dd>" + escapeHtml(demande.nomAssociation) + " (" + escapeHtml(typeAssociation) + ")</dd>" +
+            (demande.sigle ? "<dt>Sigle</dt><dd>" + escapeHtml(demande.sigle) + "</dd>" : "") +
             "<dt>Président(e)</dt><dd>" + escapeHtml(demande.presidentNom) + "</dd>" +
             "<dt>Téléphone</dt><dd>" + escapeHtml(telephone) + "</dd>" +
             "<dt>E-mail</dt><dd>" + escapeHtml(demande.presidentEmail) + "</dd>" +

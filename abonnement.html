@@ -72,6 +72,11 @@
               <input type="text" id="association" name="association" required autocomplete="organization" placeholder="Ex. FAMILLE F5">
             </div>
             <div class="field">
+              <label for="sigle">Sigle de l'association <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="sigle" name="sigle" required maxlength="20" autocomplete="off" placeholder="Ex. F5">
+              <span class="hint">Abréviation unique de votre association (20 caractères maximum). Elle sert aussi à numéroter vos membres.</span>
+            </div>
+            <div class="field">
               <label for="type">Type d'association <span class="req" aria-hidden="true">*</span></label>
               <select id="type" name="type" required>
                 <option value="Generale">Générale — réunions, tontines et aides</option>
@@ -106,11 +111,11 @@
             </div>
             <div class="field">
               <label for="president">Nom du président ou de la présidente <span class="req" aria-hidden="true">*</span></label>
-              <input type="text" id="president" name="president" required autocomplete="name" placeholder="Ex. KEMLEKEU BORIS">
+              <input type="text" id="president" name="president" required autocomplete="name" placeholder="Ex. John Doe">
             </div>
             <div class="field">
               <label for="phone">Téléphone <span class="req" aria-hidden="true">*</span></label>
-              <input type="tel" id="phone" name="phone" required autocomplete="tel" placeholder="Ex. 069446193" inputmode="tel">
+              <input type="tel" id="phone" name="phone" required autocomplete="tel" placeholder="Ex. 06 000 00 00" inputmode="tel">
               <span class="hint">Saisissez votre numéro tel quel, avec le 0 initial : il est conservé tel que vous l'écrivez.</span>
             </div>
             <div class="field full">
@@ -188,6 +193,7 @@
           <li><a href="tarifs.html">Comparer les plans</a></li>
           <li><a href="cgu.html">Conditions générales d'utilisation</a></li>
           <li><a href="confidentialite.html">Politique de confidentialité</a></li>
+          <li><a href="politique-cookies.html">Politique des cookies</a></li>
         </ul>
       </div>
       <div>
