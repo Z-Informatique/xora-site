@@ -460,6 +460,11 @@
     catch (e) { return String(n); }
   }
 
+  function pluriel(n, singulier, pluriel) {
+    // Accord singulier/pluriel : 1 → singulier, 0 ou 2 et plus → pluriel.
+    return Number(n) === 1 ? singulier : pluriel;
+  }
+
   function formaterDateFr(iso) {
     if (!iso) return "";
     // Date calendaire : parser année/mois/jour en composantes locales
@@ -497,9 +502,13 @@
         if (!stats) { section.remove(); return; }
         var elAsso = document.querySelector("[data-partenaires-nb-associations]");
         var elMembres = document.querySelector("[data-partenaires-nb-membres]");
+        var elAssoLabel = document.querySelector("[data-partenaires-nb-associations-label]");
+        var elMembresLabel = document.querySelector("[data-partenaires-nb-membres-label]");
         var elBienvenue = document.querySelector("[data-partenaires-bienvenue]");
         if (elAsso) elAsso.textContent = formaterNombre(stats.nbAssociations);
         if (elMembres) elMembres.textContent = formaterNombre(stats.nbMembres);
+        if (elAssoLabel) elAssoLabel.textContent = pluriel(stats.nbAssociations, "association partenaire", "associations partenaires");
+        if (elMembresLabel) elMembresLabel.textContent = pluriel(stats.nbMembres, "membre au total", "membres au total");
         if (elBienvenue) {
           if (stats.derniereNom) {
             // Texte de bienvenue statique côté site ; seul le nom vient
@@ -537,9 +546,9 @@
         var b2 = document.querySelector("[data-band-stat2]");
         var b2l = document.querySelector("[data-band-stat2-label]");
         if (b1) b1.textContent = formaterNombre(stats.nbAssociations);
-        if (b1l) b1l.textContent = "associations partenaires";
+        if (b1l) b1l.textContent = pluriel(stats.nbAssociations, "association partenaire", "associations partenaires");
         if (b2) b2.textContent = formaterNombre(stats.nbMembres);
-        if (b2l) b2l.textContent = "membres au total";
+        if (b2l) b2l.textContent = pluriel(stats.nbMembres, "membre au total", "membres au total");
         section.hidden = false;
         renderIcons();
       })
@@ -557,7 +566,7 @@
     flottant.hidden = true;
     flottant.innerHTML =
       '<button type="button" class="visites-pastille" aria-expanded="false" aria-controls="visites-detail">' +
-        '<i data-lucide="eye"></i> <b data-visites-total>—</b>&nbsp;visites' +
+        '<i data-lucide="eye"></i> <b data-visites-total>—</b>&nbsp;<span data-visites-label>visites</span>' +
       "</button>" +
       '<div class="visites-detail" id="visites-detail" hidden>' +
         '<p class="visites-detail-titre">Visites du site</p>' +
@@ -580,6 +589,8 @@
         if (!stats) { flottant.remove(); return; }
         var elTotal = flottant.querySelector("[data-visites-total]");
         if (elTotal) elTotal.textContent = formaterNombre(stats.total);
+        var elTotalLabel = flottant.querySelector("[data-visites-label]");
+        if (elTotalLabel) elTotalLabel.textContent = pluriel(stats.total, "visite", "visites");
         var liste = flottant.querySelector("[data-visites-pays]");
         if (liste) {
           var top = stats.parPays.slice().sort(function (a, b) { return b.vues - a.vues; }).slice(0, 3);
@@ -594,13 +605,45 @@
         var b3 = document.querySelector("[data-band-stat3]");
         var b3l = document.querySelector("[data-band-stat3-label]");
         if (b3) b3.textContent = formaterNombre(stats.total);
-        if (b3l) b3l.textContent = "visites du site";
+        if (b3l) b3l.textContent = pluriel(stats.total, "visite du site", "visites du site");
         flottant.hidden = false;
         renderIcons();
       })
       .catch(function () { flottant.remove(); });
   }
   afficherCompteurVues();
+
+  /* ---------- Publicité flottante (accueil) ---------- */
+  // Bannière LWS 229 en flottant à gauche, visible uniquement entre la
+  // section Fonctionnalités et la section Tarifs. Le bouton × la ferme
+  // pour la session (sessionStorage). Masquée par défaut dans le HTML.
+  var pubFlottante = document.getElementById("pub-flottante");
+  if (pubFlottante) {
+    var pubFermee = false;
+    try { pubFermee = window.sessionStorage.getItem("xora-pub-fermee") === "1"; } catch (e) {}
+    var pubBoutonFermer = pubFlottante.querySelector(".pub-fermer");
+    if (pubBoutonFermer) {
+      pubBoutonFermer.addEventListener("click", function () {
+        pubFlottante.hidden = true;
+        pubFermee = true;
+        try { window.sessionStorage.setItem("xora-pub-fermee", "1"); } catch (e) {}
+      });
+    }
+    var sectionFonctionnalites = document.getElementById("fonctionnalites");
+    var sectionTarifs = document.getElementById("tarifs");
+    function majPubFlottante() {
+      if (pubFermee || !sectionFonctionnalites || !sectionTarifs) { pubFlottante.hidden = true; return; }
+      var hautFonctionnalites = sectionFonctionnalites.getBoundingClientRect().top;
+      var hautTarifs = sectionTarifs.getBoundingClientRect().top;
+      // Visible une fois la section Fonctionnalités bien dans la fenêtre
+      // (seuil 80 %), cachée dès que la section Tarifs l'est aussi.
+      var seuil = window.innerHeight * 0.8;
+      pubFlottante.hidden = !(hautFonctionnalites < seuil && hautTarifs >= seuil);
+    }
+    window.addEventListener("scroll", majPubFlottante, { passive: true });
+    window.addEventListener("resize", majPubFlottante);
+    majPubFlottante();
+  }
 
 
   /* ---------- Formulaire de contact ---------- */

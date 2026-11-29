@@ -241,12 +241,12 @@
         <article class="card partenaire-stat">
           <div class="icon"><i data-lucide="users"></i></div>
           <b data-partenaires-nb-associations>—</b>
-          <span>associations partenaires</span>
+          <span data-partenaires-nb-associations-label>associations partenaires</span>
         </article>
         <article class="card partenaire-stat">
           <div class="icon teal"><i data-lucide="user-check"></i></div>
           <b data-partenaires-nb-membres>—</b>
-          <span>membres au total</span>
+          <span data-partenaires-nb-membres-label>membres au total</span>
         </article>
         <article class="card partenaire-bienvenue" data-partenaires-derniere>
           <div class="icon gold"><i data-lucide="party-popper"></i></div>
@@ -287,7 +287,7 @@
   </section>
 
   <!-- ============ APERÇU TARIFS ============ -->
-  <section class="section" style="background:#fff; border-top:1px solid var(--border);">
+  <section class="section" id="tarifs" style="background:#fff; border-top:1px solid var(--border);">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow gold">Tarifs simples, en francs CFA</span>
@@ -311,15 +311,16 @@
     </div>
   </section>
 
-  <!-- ============ PUBLICITÉ — PARTENAIRE LWS ============ -->
-  <section class="section pub-section">
-    <div class="container">
-      <div class="banniere-pub">
-        <span class="pub-label">Publicité</span>
-        <a href="https://affiliation.lws-hosting.com/statistics/click/229/279460718" target="_blank" /><img src="https://affiliation.lws-hosting.com/banners/viewbanner/229/279460718" border="0" /></a><br />
-      </div>
-    </div>
-  </section>
+  <!-- ============ PUBLICITÉ FLOTTANTE — PARTENAIRE LWS ============ -->
+  <!-- Bannière 229 en flottant à gauche, visible uniquement entre la
+       section Fonctionnalités et la section Tarifs (logique dans
+       script.js). Masquée par défaut ; le bouton × la ferme pour la
+       session. Plus d'emplacement publicitaire en flux sur l'accueil. -->
+  <aside class="pub-flottante" id="pub-flottante" hidden>
+    <button type="button" class="pub-fermer" aria-label="Fermer la publicité">×</button>
+    <span class="pub-label">Publicité</span>
+    <a href="https://affiliation.lws-hosting.com/statistics/click/229/279460718" target="_blank" /><img src="https://affiliation.lws-hosting.com/banners/viewbanner/229/279460718" border="0" /></a><br />
+  </aside>
 
   <!-- ============ FAQ ============ -->
   <section class="section" id="faq">
